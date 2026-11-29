@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>FORGE — Workload Forge · v5.1.0</title>
+<meta name="description" content="FORGE — an engineer's instrument console: inspect, tune, test this machine.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/forge.css">
+</head>
+<body>
+<div class="stage">
+
+  <!-- ===== background layers ===== -->
+  <div class="bg-grid"></div>
+  <div class="bg-halo"></div>
+  <div class="bg-vig"></div>
+  <div class="sweep" id="sweepFx"></div>
+  <div class="scanline" id="scanFx"></div>
+
+  <!-- ===== header ===== -->
+  <header class="top">
+    <div class="brand">
+      <span class="logo"><i>FORGE</i> /// OPS</span>
+      <span class="dir">DIR E</span>
+      <span class="rev">REV 5.1.0</span>
+    </div>
+    <span class="sline"></span>
+    <div class="m">
+      <span class="chip batt"><span class="led grn"></span>BAT <b id="battTxt">79% ⚡</b></span>
+      <span class="chip">UP <b id="up">—</b></span>
+      <span class="chip">SRC <b class="src demo" id="srcState">DEMO</b></span>
+      <button class="chip alarmchip" id="alarmChip" type="button" hidden aria-label="Open alarms — warning active">
+        <span class="led amb" id="alarmLed"></span>ALM <b id="alarmTxt">—</b>
+      </button>
+      <span class="clockwrap">
+        <span class="clock"><span id="h">--</span><span class="colon">:</span><span id="mi">--</span><span class="colon">:</span><span id="s">--</span></span>
+        <div class="date"><span id="dt">—</span></div>
+      </span>
+    </div>
+  </header>
+
+  <!-- ===== main ===== -->
+  <main class="core">
+
+    <!-- LEFT · instrument rack -->
+    <section class="col col-l" aria-label="Instrument panels">
+      <div class="pane">
+        <i class="glint"></i>
+        <h6><i></i>Processes · top by mem<span class="src demo" id="procSrc">DEMO</span></h6>
+        <div class="proc"><span class="pid" id="p-pid-0">P01</span><span class="nm" id="p-nm-0">msedge.exe</span>
+          <span class="pbar"><i id="p-bar-0" style="width:100%"></i></span><span class="mem" id="p-mem-0">1.2G</span></div>
+        <div class="proc"><span class="pid" id="p-pid-1">P02</span><span class="nm" id="p-nm-1">qemu-system-x86_64.exe</span>
+          <span class="pbar"><i id="p-bar-1" style="width:82%"></i></span><span class="mem" id="p-mem-1">980M</span></div>
+        <div class="proc"><span class="pid" id="p-pid-2">P03</span><span class="nm" id="p-nm-2">electron.exe</span>
+          <span class="pbar"><i id="p-bar-2" style="width:53%"></i></span><span class="mem" id="p-mem-2">640M</span></div>
+      </div>
+
+      <div class="pane">
+        <i class="glint"></i>
+        <h6><i></i>GPU · RTX 5060<span class="src demo" id="gpuSrc">DEMO</span></h6>
+        <div class="quad">
+          <div class="q"><b id="gq-temp">63°C</b><span>TEMP</span></div>
+          <div class="q"><b id="gq-pwr">8.4 W</b><span>PWR</span></div>
+          <div class="q"><b id="gq-util">0%</b><span>UTIL</span></div>
+          <div class="q"><b id="gq-vram">0 / 8151</b><span>VRAM MB</span></div>
+        </div>
+        <div class="bar" style="margin-top:12px"><i id="gBarI" style="width:63%"></i>
+          <div class="ticks"><b></b><b></b><b></b><b></b><b></b></div>
+        </div>
+        <div class="row" style="margin-bottom:0"><span class="tag">CLOCK</span><b>N/A</b></div>
+        <div class="row" style="margin-bottom:0"><span class="tag">FAN</span><b>N/A</b></div>
+        <div class="row" style="margin-bottom:0"><span class="tag">DRIVER</span><b>621.14</b></div>
+      </div>
+
+      <div class="pane therm">
+        <i class="glint"></i>
+        <h6><i></i>Thermal watch · live tile<span class="src demo" id="thermSrc">DEMO</span></h6>
+        <div class="quad thgrid">
+          <div class="q"><b id="th-temp">63°C</b><span>TEMP</span></div>
+          <div class="q"><b id="th-pwr">8.4 W</b><span>PWR</span></div>
+          <div class="q"><b id="th-util">0%</b><span>UTIL</span></div>
+          <div class="q"><b id="th-vrm">0 / 8151</b><span>VRAM MB</span></div>
+        </div>
+        <div class="bar" style="margin-top:10px"><i id="th-bar" style="width:0%"></i>
+          <div class="ticks"><b></b><b></b><b></b><b></b><b></b></div>
+        </div>
+        <div class="row" style="margin-top:8px"><span class="tag">THROTTLE</span><b id="th-state">N/A</b></div>
+      </div>
+
+      <div class="pane">
+        <i class="glint"></i>
+        <h6><i></i>Core map · aggregate load<span class="src demo" id="coreSrc">DEMO</span></h6>
+        <div class="cores" id="cores"></div>
+        <div class="row" style="margin-top:10px;padding-bottom:0;border-bottom:none">
+          <span class="tag" id="coreTag">16 CORES</span><b id="coreRow">42% ACTIVE</b></div>
+      </div>
+    </section>
+
+    <!-- CENTER · knob selector -->
+    <section class="dial" aria-label="Metric selector">
+      <button class="dial-main" id="dialBtn" type="button"
+        aria-label="Metric selector: cycles CPU, memory and GPU. Click, scroll or use arrow keys.">
+        <svg viewBox="0 0 260 260" aria-hidden="true">
+          <defs>
+            <linearGradient id="arcG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#398ceb"/><stop offset="1" stop-color="#54c8f5"/>
+            </linearGradient>
+            <radialGradient id="coreG" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="rgba(84,200,245,.16)"/>
+              <stop offset="1" stop-color="rgba(84,200,245,0)"/>
+            </radialGradient>
+          </defs>
+          <circle cx="130" cy="130" r="124" fill="none" stroke="rgba(84,200,245,.12)" stroke-width="2"/>
+          <circle id="arc" cx="130" cy="130" r="124" fill="none" stroke="url(#arcG)" stroke-width="4.5"
+            stroke-linecap="round" stroke-dasharray="779.1" stroke-dashoffset="779.1"
+            transform="rotate(-90 130 130)" style="transition:stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1)"/>
+          <circle cx="130" cy="130" r="124" fill="none" stroke="rgba(200,235,255,.35)" stroke-width="1.5"
+            stroke-dasharray="2 12" opacity="0.7"/>
+          <g id="ticks"></g>
+          <circle cx="130" cy="130" r="92" fill="none" stroke="rgba(57,140,235,.22)" stroke-width="1" stroke-dasharray="3 9"/>
+          <circle cx="130" cy="130" r="66" fill="none" stroke="rgba(84,200,245,.14)" stroke-width="1" stroke-dasharray="42 10"/>
+          <circle cx="130" cy="130" r="52" fill="url(#coreG)" stroke="none"/>
+          <g id="capWrap" transform="rotate(-90 130 130)"><circle id="cap" cx="130" cy="6" r="4" fill="#c9ecff"
+            style="filter:drop-shadow(0 0 6px #54c8f5)"/></g>
+        </svg>
+        <span class="corewrap">
+          <span class="unit" id="unit">42%</span>
+          <span class="lbl" id="lbl">CPU LOAD</span>
+          <span class="src demo" id="dialSrc">DEMO</span>
+          <span class="sub" id="sub">16 CORES · 42% OF BW</span>
+        </span>
+        <span class="tip">◈ KNOB SELECT · CLICK / WHEEL / ← →</span>
+      </button>
+
+      <div class="aux">
+        <div class="g">
+          <svg viewBox="0 0 92 92" aria-hidden="true">
+            <circle cx="46" cy="46" r="42" fill="none" stroke="rgba(84,200,245,.12)" stroke-width="2"/>
+            <circle id="auxArc" cx="46" cy="46" r="42" fill="none" stroke="url(#arcG)" stroke-width="3.5"
+              stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9"
+              transform="rotate(-90 46 46)" style="transition:stroke-dashoffset 1s cubic-bezier(.22,1,.36,1)"/>
+            <circle cx="46" cy="46" r="31" fill="none" stroke="rgba(57,140,235,.2)" stroke-width="1" stroke-dasharray="2 6"/>
+          </svg>
+          <div class="mid"><b>0%</b><span>GPU UTIL</span></div>
+        </div>
+        <div class="meta">
+          FREQ <b id="auxFreq">▼ IDLE</b><br>
+          VRAM <b id="auxVram">0 / 8151 MB</b><br>
+          TEMP <b id="auxTemp">63°C</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT · workspace host -->
+    <section class="col col-r" aria-label="Workspace" id="wsHost">
+      <!-- rendered per active workspace -->
+    </section>
+  </main>
+
+  <!-- ===== mode rail (soft keys) ===== -->
+  <nav class="rail" aria-label="Workspaces">
+    <span class="hd">MODE</span>
+    <button type="button" class="on" data-view="overview" aria-current="true">OVERVIEW</button>
+    <button type="button" data-view="processes">PROCESSES</button>
+    <button type="button" data-view="storage">STORAGE</button>
+    <button type="button" data-view="tests">TESTS</button>
+    <button type="button" data-view="alarms">ALARMS</button>
+    <button type="button" data-view="setup">SETUP</button>
+    <button type="button" data-view="help">HELP</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="color:#cfe4f5;padding:20px;text-align:center">FORGE requires JavaScript.</p></noscript>
+
+<script src="assets/forge.js"></script>
+<script src="assets/forge-selftest.js"></script>
+<script src="live-bridge.js"></script></body>
+</html>
