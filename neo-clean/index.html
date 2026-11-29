@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Meridian — a quiet observatory and operations desk for this machine. NEO CLEAN direction B.">
+<title>NEO CLEAN · Meridian — quiet operations desk</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="frame" id="frame">
+
+  <header class="topbar">
+    <div class="brand"><b>a</b>OS<span class="ver">NEO CLEAN</span></div>
+    <nav class="crumb" aria-label="Breadcrumb">
+      <span>SYSTEM</span><i></i><span id="crumbView" class="on">OVERVIEW</span>
+    </nav>
+    <div class="spacer"></div>
+    <div class="clock"><i id="clockZoneLabel">LOCAL</i><span id="clock" aria-label="Current time">--:--:--</span></div>
+    <div class="live src-pill" id="livePill" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="livePillText">SNAPSHOT</span></div>
+    <button class="iconbtn" id="helpBtn" type="button" aria-label="Open help and about">?</button>
+  </header>
+
+  <main class="layout">
+
+    <!-- ═══════════════ OVERVIEW ═══════════════ -->
+    <section class="view" id="view-overview" aria-labelledby="ov-title">
+      <div class="hero">
+        <p class="kicker">Observatory · this machine</p>
+        <h1 class="display" id="ov-title">Quiet<br><em>desk</em><span class="period">.</span></h1>
+        <p class="lede">Everything this machine is doing, right now — one calm surface. Nothing blinking, nothing glowing, just facts.</p>
+      </div>
+
+      <div class="metrics">
+        <article class="metric" id="metric-cpu">
+          <div class="m-head"><span class="m-idx">01</span><span class="m-label">CPU / <span id="cpuCores">16</span> cores</span><span class="srcchip snp" id="srcCpu" role="status">SNAPSHOT</span></div>
+          <div class="m-value" id="cpuVal">42<small>%</small></div>
+          <div class="m-foot"><span id="cpuFreq">N/A</span><span class="aux" id="cpuAux">CORE 0–15</span></div>
+          <div class="m-bar"><i data-pct="42" id="cpuBar"></i></div>
+        </article>
+        <article class="metric" id="metric-ram">
+          <div class="m-head"><span class="m-idx">02</span><span class="m-label">Memory</span><span class="srcchip snp" id="srcRam" role="status">SNAPSHOT</span></div>
+          <div class="m-value" id="ramVal">76<small>%</small></div>
+          <div class="m-foot"><span id="ramUsed">12.2 / 16 GB used</span><span class="aux" id="ramAux">UPTIME 3H 04M</span></div>
+          <div class="m-bar"><i data-pct="76" id="ramBar"></i></div>
+        </article>
+        <article class="metric" id="metric-gpu">
+          <div class="m-head"><span class="m-idx">03</span><span class="m-label">Graphics · <span id="gpuModel">RTX 5060</span></span><span class="srcchip snp" id="srcGpu" role="status">SNAPSHOT</span></div>
+          <div class="m-value" id="gpuVal">0<small>%</small></div>
+          <div class="m-foot"><span id="gpuTherm">63 °C · 8.4 W</span><span class="aux" id="gpuVram">VRAM 0/8151 MB</span></div>
+          <div class="m-bar"><i data-pct="0" id="gpuBar"></i></div>
+        </article>
+        <article class="metric" id="metric-storage">
+          <div class="m-head"><span class="m-idx">04</span><span class="m-label">Storage · <span id="stoLabel">C:</span></span><span class="srcchip snp" id="srcSto" role="status">SNAPSHOT</span></div>
+          <div class="m-value" id="stoVal">337<small>GB</small></div>
+          <div class="m-foot"><span id="stoFree">140 GB free</span><span class="aux" id="stoAux">OF 477 GB · 71%</span></div>
+          <div class="m-bar"><i data-pct="70.6" id="stoBar"></i></div>
+        </article>
+      </div>
+
+      <div class="strip">
+        <section class="panel">
+          <header class="p-head"><span class="p-no">S1</span><h2>System</h2><span class="srcchip snp" id="srcSys" role="status">SNAPSHOT</span><span class="p-tag">HOST</span></header>
+          <div class="rows">
+            <div class="row"><div><div class="n">Uptime</div><div class="d">since last boot</div></div><span class="r" id="sysUptime">3h 04m</span></div>
+            <div class="row"><div><div class="n">Hostname</div><div class="d">this machine</div></div><span class="r" id="sysHost">DESKTOP-J8ETEV0</span></div>
+            <div class="row"><div><div class="n">Platform</div><div class="d">os / architecture</div></div><span class="r" id="sysOs">WIN11 HOME · X64</span></div>
+          </div>
+        </section>
+        <section class="panel">
+          <header class="p-head"><span class="p-no">S2</span><h2>Power · Thermal</h2><span class="srcchip snp" id="srcPwr" role="status">SNAPSHOT</span><span class="p-tag">STATE</span></header>
+          <div class="rows">
+            <div class="row charge"><div><div class="n">Battery</div><div class="d" id="battState">charging</div></div><span class="r" id="battVal">79<small>%</small></span></div>
+            <div class="charge-bar"><i data-pct="79" id="battBar"></i></div>
+            <div class="row"><div><div class="n">GPU</div><div class="d">temperature / load / power</div></div><span class="r" id="gpuRow">63°C · 0% · 8.4W</span></div>
+            <div class="row"><div><div class="n">Driver</div><div class="d">NVIDIA</div></div><span class="r" id="driverVal">621.14</span></div>
+          </div>
+        </section>
+        <section class="panel">
+          <header class="p-head"><span class="p-no">S3</span><h2>Network</h2><span class="srcchip snp" id="srcNet" role="status">SNAPSHOT</span><span class="p-tag">TRAFFIC</span></header>
+          <div class="rows">
+            <div class="row"><div><div class="n">Downlink</div><div class="d">receive</div></div><span class="r" id="netDown">N/A</span></div>
+            <div class="row"><div><div class="n">Uplink</div><div class="d">transmit</div></div><span class="r" id="netUp">N/A</span></div>
+            <div class="row"><div><div class="n">State</div><div class="d">interface</div></div><span class="r" id="netState">NOT CAPTURED</span></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="procs-preview">
+        <div class="sec-head">
+          <span class="sec-no">01</span>
+          <span class="sec-label">Heaviest processes — by memory</span>
+          <span class="srcchip snp" id="procSrcBadge" role="status">SNP</span>
+          <button class="ghostlink" id="gotoProcs" type="button">OPEN PROCESSES →</button>
+        </div>
+        <div class="preview-rows" id="previewRows"></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ PROCESSES ═══════════════ -->
+    <section class="view" id="view-processes" hidden aria-labelledby="pr-title">
+      <div class="hero small">
+        <p class="kicker">Processes · snapshot</p>
+        <h1 class="display s" id="pr-title">Processes<span class="period">.</span></h1>
+        <p class="lede small">The three heaviest residents, from the real dataset. Filter, search, sort — all local, all instant.</p>
+      </div>
+
+      <div class="toolbar">
+        <label class="search">
+          <span class="sr-only">Filter processes</span>
+          <span class="search-icon" aria-hidden="true">/</span>
+          <input id="procSearch" type="text" placeholder="Filter processes…" autocomplete="off">
+        </label>
+        <div class="chips" role="group" aria-label="Filter by kind">
+          <button class="chip on" data-filter="all" aria-pressed="true" type="button">ALL</button>
+          <button class="chip" data-filter="heavy" aria-pressed="false" type="button">HEAVY</button>
+          <button class="chip" data-filter="browser" aria-pressed="false" type="button">BROWSER</button>
+          <button class="chip" data-filter="vm" aria-pressed="false" type="button">VM</button>
+          <button class="chip" data-filter="shell" aria-pressed="false" type="button">SHELL</button>
+        </div>
+        <div class="sortwrap">
+          <span class="srcchip snp" id="srcProcs" role="status">SNAPSHOT</span>
+          <button class="sortbtn" id="sortMem" type="button" aria-pressed="true">MEMORY ↓</button>
+          <button class="sortbtn" id="sortName" type="button" aria-pressed="false">NAME</button>
+          <span class="count" id="procCount"></span>
+        </div>
+      </div>
+
+      <ul class="proclist" id="proclist"></ul>
+
+      <div class="procdetail" id="procdetail" hidden>
+        <div class="pd-close"><button class="iconbtn" id="detailClose" type="button" aria-label="Close process detail">×</button></div>
+        <div class="pd-body" id="pdBody"></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ ADVISORY ═══════════════ -->
+    <section class="view" id="view-advisory" hidden aria-labelledby="ad-title">
+      <div class="hero small">
+        <p class="kicker">Advisory · morning brief</p>
+        <h1 class="display s" id="ad-title">Brief<span class="period">.</span></h1>
+        <p class="lede small">Heuristic rules evaluated against current telemetry — live from the bridge when it answers, otherwise the marked snapshot (SNP). Advisories only — Meridian never acts on your machine.</p>
+      </div>
+      <div class="advactions" id="advActions">
+        <span class="engstatus" id="engStatus"></span>
+        <span class="srcchip snp" id="srcAdv" role="status">SNAPSHOT</span>
+        <button id="dismissAll" class="ghostlink" type="button">DISMISS ALL</button>
+        <button id="exportBrief" class="ghostlink" type="button">EXPORT BRIEF (.TXT)</button>
+      </div>
+      <div class="briefdigest" id="briefDigest"></div>
+      <div class="advlist" id="advList"></div>
+
+      <div class="histpanel" id="histPanel">
+        <div class="hist-head">
+          <span class="hist-title">DIGEST HISTORY · LAST 7</span>
+          <button id="histClear" class="ghostlink danger" type="button">CLEAR</button>
+        </div>
+        <ul class="histlist" id="histList"></ul>
+      </div>
+    </section>
+
+    <!-- ═══════════════ NOTES ═══════════════ -->
+    <section class="view" id="view-notes" hidden aria-labelledby="nt-title">
+      <div class="hero small">
+        <p class="kicker">Notes · desk checklist</p>
+        <h1 class="display s" id="nt-title">Notes<span class="period">.</span></h1>
+        <p class="lede small">A clipboard that lives only in this browser’s storage. Survives reloads; leaves the machine otherwise untouched.</p>
+      </div>
+      <form id="noteForm" class="notebar">
+        <label class="sr-only" for="noteInput">New note or checklist item</label>
+        <input id="noteInput" type="text" placeholder="Write a note…" autocomplete="off">
+        <button type="submit" class="addbtn">ADD</button>
+      </form>
+      <div class="notesmeta">
+        <span id="noteCounter"></span>
+        <button id="clearDone" class="ghostlink" type="button">CLEAR DONE</button>
+      </div>
+      <ul class="notelist" id="noteList"></ul>
+    </section>
+
+    <!-- ═══════════════ SETTINGS ═══════════════ -->
+    <section class="view" id="view-settings" hidden aria-labelledby="st-title">
+      <div class="hero small">
+        <p class="kicker">Settings · preferences</p>
+        <h1 class="display s" id="st-title">Settings<span class="period">.</span></h1>
+        <p class="lede small">Everything here persists in localStorage and is applied instantly.</p>
+      </div>
+
+      <div class="setgroups">
+        <div class="setgroup">
+          <h2 class="setg-title">Display</h2>
+          <div class="row"><div><div class="n">Density</div><div class="d">spacing rhythm</div></div>
+            <div class="seg" role="radiogroup" aria-label="Density">
+              <label><input type="radio" name="density" value="std"><span>STANDARD</span></label>
+              <label><input type="radio" name="density" value="relaxed"><span>RELAXED</span></label>
+            </div></div>
+          <div class="row"><div><div class="n">Motion</div><div class="d">override reduced-motion</div></div>
+            <div class="seg" role="radiogroup" aria-label="Motion">
+              <label><input type="radio" name="motion" value="auto"><span>AUTO</span></label>
+              <label><input type="radio" name="motion" value="off"><span>OFF</span></label>
+            </div></div>
+        </div>
+
+        <div class="setgroup">
+          <h2 class="setg-title">Time</h2>
+          <div class="row"><div><div class="n">Clock zone</div><div class="d">top-bar clock</div></div>
+            <div class="seg" role="radiogroup" aria-label="Clock zone">
+              <label><input type="radio" name="zone" value="local"><span>LOCAL</span></label>
+              <label><input type="radio" name="zone" value="utc"><span>UTC</span></label>
+            </div></div>
+        </div>
+
+        <div class="setgroup">
+          <h2 class="setg-title">Startup</h2>
+          <div class="row"><div><div class="n">Open Brief on launch</div><div class="d">land on advisory view</div></div>
+            <label class="toggle"><input type="checkbox" id="briefOnLoad"> <span class="sr-only">Open brief on launch</span></label></div>
+        </div>
+
+        <div class="setgroup">
+          <h2 class="setg-title">Advisory engine</h2>
+          <div class="row"><div><div class="n">Engine</div><div class="d">evaluate rules into the brief</div></div>
+            <label class="toggle"><input type="checkbox" id="engineOn"> <span class="sr-only">Advisory engine on</span></label></div>
+          <div class="row engrules"><div><div class="n">Rules</div><div class="d">enable / disable individual rules</div></div>
+            <div class="rulechips" role="group" aria-label="Advisory rules">
+              <label class="rchip"><input type="checkbox" id="rule-mem-pressure"> <span>MEMORY PRESSURE</span></label>
+              <label class="rchip"><input type="checkbox" id="rule-qemu-idle"> <span>QEMU IDLE</span></label>
+              <label class="rchip"><input type="checkbox" id="rule-edge-heavy"> <span>EDGE HEAVY</span></label>
+              <label class="rchip"><input type="checkbox" id="rule-gpu-quiet"> <span>GPU QUIET</span></label>
+              <label class="rchip"><input type="checkbox" id="rule-storage-health"> <span>STORAGE HEALTH</span></label>
+              <label class="rchip"><input type="checkbox" id="rule-power-good"> <span>POWER GOOD</span></label>
+            </div></div>
+          <div class="row"><div><div class="n">Thresholds</div><div class="d">rule firing points</div></div>
+            <div class="thr" role="group" aria-label="Advisory thresholds">
+              <label class="thr-item">RAM <input type="number" id="thrRam" min="0" max="100" step="1"> %</label>
+              <label class="thr-item">GPU <input type="number" id="thrGpu" min="0" max="110" step="1"> °C</label>
+              <label class="thr-item">STORAGE <input type="number" id="thrSto" min="0" max="100" step="1"> %</label>
+              <label class="thr-item">BATTERY <input type="number" id="thrBatt" min="0" max="100" step="1"> %</label>
+            </div></div>
+        </div>
+
+        <div class="setgroup">
+          <h2 class="setg-title">Data · honesty</h2>
+          <p class="setnote">Meridian reads telemetry from the local live bridge when it is running (badged LIVE); otherwise it shows the frozen reference snapshot (badged SNAPSHOT / SNP). Every metric tile, panel and advisory card carries its own source chip; values the bridge does not report are N/A, never guessed. Advisory rules are local heuristics and never take actions on this machine. Nothing is sent anywhere — no network requests, no analytics.</p>
+          <div class="row"><div><div class="n">Advisory history</div><div class="d">dismissed cards · <span id="advHistCount">0 entries</span></div></div>
+            <button id="clearAdvHist" class="ghostlink danger" type="button">CLEAR</button></div>
+          <div class="row"><div><div class="n">Reset preferences</div><div class="d">restore defaults</div></div>
+            <button id="resetPrefs" class="ghostlink danger" type="button">RESET</button></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════ FOCUS SESSION OVERLAY ═══════════════ -->
+  <div class="focusovl" id="focusOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="focusTitle">
+    <div class="focuscard">
+      <div class="focus-head">
+        <span class="focus-kicker">FOCUS SESSION</span>
+        <h2 id="focusTitle" class="focus-title">Focus<span class="period">.</span></h2>
+        <span class="srcchip snp" id="srcFocus" role="status">SNAPSHOT</span>
+        <button class="iconbtn" id="focusClose" type="button" aria-label="Close focus session">×</button>
+      </div>
+      <div class="focus-body">
+        <div class="focus-metric">
+          <div class="seg" role="radiogroup" aria-label="Focus metric">
+            <label><input type="radio" name="focusMetric" value="cpu"><span>CPU</span></label>
+            <label><input type="radio" name="focusMetric" value="ram"><span>RAM</span></label>
+            <label><input type="radio" name="focusMetric" value="gpu"><span>GPU</span></label>
+          </div>
+          <div class="focus-value" id="focusVal">--</div>
+          <div class="focus-bar"><i id="focusBar"></i></div>
+          <div class="focus-sub" id="focusSub"></div>
+        </div>
+        <div class="focus-timer">
+          <div class="focus-time" id="focusTime">00:00</div>
+          <div class="focus-timebtns">
+            <button id="focusToggle" class="sortbtn" type="button" aria-pressed="false">START</button>
+            <button id="focusReset" class="sortbtn" type="button">RESET</button>
+          </div>
+          <p class="focus-hint">One metric, one clock. <kbd>f</kbd> closes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="dock" aria-label="Primary">
+    <button data-view="overview" aria-current="page" type="button">OVERVIEW</button>
+    <button data-view="processes" type="button">PROCESSES</button>
+    <button data-view="advisory" type="button">ADVISORY</button>
+    <button data-view="notes" type="button">NOTES</button>
+    <button data-view="settings" type="button">SETTINGS</button>
+  </nav>
+
+  <footer class="footbar">
+    <span class="fb-mark">NEO CLEAN</span>
+    <span>MERIDIAN · v4.2</span>
+    <button class="foothelp" id="helpBtn2" type="button">HELP / ABOUT</button>
+    <span class="sp" id="footTelem">TELEMETRY: FROZEN SNAPSHOT</span>
+    <span>NO NETWORK EGRESS</span>
+  </footer>
+
+</div>
+
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+  <div class="dlg-head">
+    <h2 id="helpTitle">Help · About Meridian</h2>
+    <button class="iconbtn" id="helpClose" type="button" aria-label="Close help">×</button>
+  </div>
+  <div class="dlg-body">
+    <section>
+      <h3>What this is</h3>
+      <p>Meridian is a quiet observatory for this machine — an operations desk that reads telemetry (a live local bridge when it is running, otherwise the reference snapshot) and turns it into a calm morning brief. It is a product direction, not a poster: views, filters, notes, preferences, advisory settings, focus sessions, and export all really work, locally, from file://.</p>
+      <p class="setnote">Honesty rule: every number on screen is either <b>LIVE</b> (polled from the local bridge at 127.0.0.1:8730 every ~4 s), a <b>SNAPSHOT</b> (a genuinely captured value, clearly badged SNP / SNAPSHOT), or <b>N/A</b> (genuinely unavailable). No invented values, and stale data is never labelled live. Each metric tile, panel, process list and advisory card carries its own little source chip.</p>
+    </section>
+    <section>
+      <h3>What works now</h3>
+      <ul>
+        <li>Live clock in your chosen zone (LOCAL / UTC)</li>
+        <li>Live bridge: when the local bridge answers, every metric — CPU %, frequency, RAM used GB, GPU load/VRAM/temperature/power, storage, battery, uptime, host and the top processes — updates every ~4 s and the brief re-evaluates. If the bridge stops answering, the page reverts to the marked snapshot (SNAPSHOT) immediately</li>
+        <li>Overview: CPU, memory, GPU, storage, power — each with its own LIVE/SNP chip</li>
+        <li>Processes: search, kind filters, sorting, per-process detail with computed share of RAM</li>
+        <li>Advisory brief: rule engine with per-rule toggles and thresholds in Settings; every card is stamped with the data basis it was evaluated on (LIVE or SNAPSHOT); dismiss cards, send actions to Notes, export the brief to .txt</li>
+        <li>Digest history: each brief you open is stamped with its date + generated-at time; the last 7 briefs are kept in localStorage (<b>meridian.briefs</b>) and can be re-rendered from the History panel below the cards</li>
+        <li>Startup: with “Open Brief on launch” on in Settings, the page lands on the advisory view with today’s date and generation time in the header</li>
+        <li>Focus session: <kbd>f</kbd> opens a quiet single-metric overlay with a session timer and its own source chip</li>
+        <li>Notes: persistent checklist, stored only in this browser’s localStorage</li>
+        <li>Settings: density, motion, clock zone, startup view, advisory engine — all persist across reloads</li>
+      </ul>
+    </section>
+    <section>
+      <h3>What is demo / snapshot</h3>
+      <p>Without the bridge, telemetry values are a frozen reference snapshot — clearly badged SNAPSHOT (SNP). Values the bridge does not report (e.g. network throughput, GPU driver version) are honestly N/A rather than guessed. Advisory rules are heuristics and never act on your machine. Absolutely nothing leaves this page: no network requests, no fonts from the internet, no analytics.</p>
+    </section>
+    <section>
+      <h3>Keyboard</h3>
+      <ul>
+        <li><kbd>/</kbd> — focus the process filter</li>
+        <li><kbd>f</kbd> — open / close the focus session overlay</li>
+        <li><kbd>Esc</kbd> — close dialogs, focus session, clear search, close detail</li>
+        <li><kbd>Tab</kbd> navigate · <kbd>Enter</kbd>/<kbd>Space</kbd> activate</li>
+        <li>Focus rings are always visible; every control is a real button/input</li>
+      </ul>
+    </section>
+    <section>
+      <h3>Planned</h3>
+      <ul>
+        <li>Memory/time history lines for processes; more process kinds</li>
+        <li>Export notes alongside the brief</li>
+        <li>Optional ambient “breathing” presence without violating zero-glow</li>
+      </ul>
+    </section>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+<script src="live-bridge.js"></script></body>
+</html>
