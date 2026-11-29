@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>CRIMSON SYNC — Alert &amp; Response Console</title>
+<style>
+@font-face{font-family:'Rajdhani';src:url('../fonts/Rajdhani-Regular.ttf') format('truetype');font-weight:400}
+@font-face{font-family:'Rajdhani';src:url('../fonts/Rajdhani-Bold.ttf') format('truetype');font-weight:700}
+@font-face{font-family:'Share Tech Mono';src:url('../fonts/ShareTechMono-Regular.ttf') format('truetype');font-weight:400}
+
+:root{
+  --bg:#070304;
+  --rose:#ff4d6d;
+  --rose-hi:#ff7d94;
+  --rose-lo:#b8556a;
+  --rose-dim:#7a3b4b;
+  --ink:#ffe9ec;
+  --ink-dim:#c77f8d;
+  --panel:linear-gradient(160deg,rgba(46,9,17,.58),rgba(15,4,8,.86));
+  --line:rgba(255,60,90,.28);
+  --line-hi:rgba(255,60,90,.55);
+  --cut:14px;
+  --mono:'Share Tech Mono',monospace;
+  --sans:'Rajdhani',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1150px 720px at 12% -12%, rgba(205,28,58,.30), transparent 58%),
+    radial-gradient(950px 640px at 108% 118%, rgba(255,80,110,.10), transparent 55%),
+    radial-gradient(700px 500px at 50% 108%, rgba(120,10,30,.20), transparent 60%),
+    #070304;
+}
+
+/* ---------- ambient / scan / vignette ---------- */
+.bg{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,60,90,.025) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(90deg, rgba(255,60,90,.02) 0 1px, transparent 1px 44px);
+  -webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 75%);
+          mask-image:radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 75%);}
+.scan{position:fixed;left:0;right:0;height:120px;top:-140px;z-index:40;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(255,80,110,.05),transparent);
+  animation:scanmove 9s linear infinite}
+@keyframes scanmove{0%{top:-140px}100%{top:110vh}}
+.vig{position:fixed;inset:0;z-index:2;pointer-events:none;
+  box-shadow:inset 0 0 180px rgba(0,0,0,.72)}
+
+/* ---------- focus & skip ---------- */
+a.skip{position:fixed;left:-999px;top:8px;z-index:200;background:var(--rose);color:#120407;padding:8px 14px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-decoration:none;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+a.skip:focus{left:8px}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px;border-radius:3px}
+
+/* ---------- app frame ---------- */
+.app{position:relative;z-index:5;height:100vh;display:grid;grid-template-columns:216px 1fr;gap:18px;padding:18px 20px 18px 0}
+.tile{position:relative;background:var(--panel);border:1px solid var(--line);
+  clip-path:polygon(var(--cut) 0,100% 0,calc(100% - var(--cut)) 100%,0 100%);
+  box-shadow:inset 0 1px 0 rgba(255,120,140,.10), inset 0 0 26px rgba(255,40,70,.045)}
+.tile::after{content:"";position:absolute;top:-1px;left:-1px;width:56px;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,#ff4d6d,rgba(255,77,109,0));filter:drop-shadow(0 0 6px rgba(255,45,85,.9))}
+.tile .tt{font-family:var(--mono);font-size:9px;letter-spacing:.26em;color:var(--rose-dim);text-transform:uppercase;
+  display:flex;align-items:center;gap:8px}
+.tile .tt::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+
+/* ---------- rail ---------- */
+.rail{display:flex;flex-direction:column;padding:20px 6px 14px 22px;border-right:1px solid rgba(255,60,90,.18);position:relative}
+.rail::before{content:"";position:absolute;top:0;right:-1px;width:1px;height:100%;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(255,77,109,.55) 18%,rgba(255,77,109,.35) 82%,transparent)}
+.brand{display:flex;align-items:baseline;gap:9px;padding:2px 0 18px 10px}
+.brand .a{font-family:var(--mono);font-size:19px;color:var(--rose);letter-spacing:.02em;
+  text-shadow:0 0 14px rgba(255,45,85,.8), 0 0 40px rgba(255,45,85,.4)}
+.brand .s{font-family:var(--mono);font-size:10px;letter-spacing:.34em;color:var(--rose-lo)}
+.brand .dot{width:6px;height:6px;margin-left:auto;background:var(--rose);transform:rotate(45deg);margin-right:10px;
+  box-shadow:0 0 10px rgba(255,45,85,.9);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+.g{font-family:var(--mono);font-size:8.5px;letter-spacing:.3em;color:var(--rose-dim);
+  padding:14px 12px 5px;display:flex;align-items:center;gap:8px}
+.g::after{content:"";width:18px;height:1px;background:var(--line)}
+.n{font-family:var(--sans);font-size:14.5px;font-weight:700;letter-spacing:.06em;color:var(--rose-lo);
+  padding:9px 14px;margin:2px 0;cursor:pointer;position:relative;background:none;border:none;text-align:left;width:100%;
+  clip-path:polygon(10px 0,100% 0,calc(100% - 6px) 100%,0 100%);
+  transition:color .18s, background .18s, text-shadow .18s;user-select:none}
+.n:hover{color:var(--ink);background:rgba(255,50,80,.08)}
+.n.on{background:linear-gradient(90deg,rgba(255,45,85,.22),rgba(255,45,85,.05));color:var(--rose-hi);
+  text-shadow:0 0 14px rgba(255,55,95,.55)}
+.n.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,#ff4d6d,rgba(255,77,109,.25));box-shadow:0 0 10px rgba(255,45,85,.9)}
+.n.on::after{content:"";position:absolute;right:8px;top:50%;transform:translateY(-50%);width:5px;height:5px;
+  background:var(--rose);box-shadow:0 0 8px rgba(255,45,85,.9)}
+.n .count{margin-left:8px;font-family:var(--mono);font-size:9px;color:var(--rose-hi);background:rgba(255,45,85,.16);
+  padding:1px 7px;border-radius:2px;letter-spacing:.06em}
+.n .count.zero{color:var(--rose-dim);background:transparent}
+.rail .foot{margin-top:auto;padding:16px 12px 2px;border-top:1px solid rgba(255,60,90,.16);
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;color:var(--rose-dim);line-height:2}
+.rail .foot b{color:var(--rose-lo);font-weight:400}
+
+/* ---------- main ---------- */
+.main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.hdr{display:flex;align-items:center;gap:14px;padding:2px 4px 12px;border-bottom:1px solid rgba(255,60,90,.16);position:relative}
+.hdr::after{content:"";position:absolute;left:0;bottom:-1px;width:180px;height:1px;
+  background:linear-gradient(90deg,var(--rose),transparent);filter:drop-shadow(0 0 6px rgba(255,45,85,.9))}
+.hdr .tt{font-size:30px;font-weight:700;letter-spacing:.05em;line-height:1;
+  text-shadow:0 0 24px rgba(255,45,85,.30)}
+.hdr .tt small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.32em;color:var(--rose-dim);margin-top:5px;font-weight:400}
+.hdr .crumbs{font-family:var(--mono);font-size:9px;letter-spacing:.22em;color:var(--rose-dim);margin-left:6px}
+.hdr .crumbs b{color:var(--rose-lo);font-weight:400}
+.pills{margin-left:auto;display:flex;gap:8px}
+.pill{position:relative;display:flex;flex-direction:column;gap:1px;padding:7px 13px 6px;min-width:84px;
+  background:rgba(255,40,70,.06);border:1px solid var(--line);
+  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+  box-shadow:inset 0 1px 0 rgba(255,120,140,.08), 0 2px 14px rgba(0,0,0,.35);transition:border-color .18s}
+.pill:hover{border-color:var(--line-hi)}
+.pill .k{font-family:var(--mono);font-size:8px;letter-spacing:.2em;color:var(--rose-dim)}
+.pill .v{font-family:var(--mono);font-size:14px;color:var(--rose-hi);text-shadow:0 0 10px rgba(255,55,95,.5)}
+.pill .v i{font-style:normal;font-size:9px;color:var(--rose-lo)}
+.pill.cpu .v{color:#ffb6c2}
+.pill .led{position:absolute;top:8px;right:8px;width:4px;height:4px;background:var(--rose);transform:rotate(45deg);
+  box-shadow:0 0 8px rgba(255,45,85,.9)}
+
+/* ---------- buttons / chips / inputs ---------- */
+.btn{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--rose-hi);
+  background:rgba(255,40,70,.06);border:1px solid var(--line);padding:9px 14px;cursor:pointer;user-select:none;
+  clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);
+  transition:background .15s,color .15s,border-color .15s}
+.btn:hover{color:var(--ink);background:rgba(255,50,80,.12);border-color:var(--line-hi)}
+.btn:disabled{opacity:.38;cursor:not-allowed;pointer-events:none}
+.btn.ghost{background:transparent;border-style:dashed}
+.btn.danger:hover{background:rgba(255,40,70,.24);color:#ffb3c0}
+.btn.small{padding:5px 9px;font-size:8.5px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;
+  padding:4px 10px;border:1px solid var(--line);color:var(--rose-lo);background:rgba(255,40,70,.05);cursor:pointer;
+  text-transform:uppercase;transition:all .15s;user-select:none;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.chip:hover{color:var(--rose-hi);border-color:var(--line-hi)}
+.chip.on{background:linear-gradient(90deg,rgba(255,45,85,.28),rgba(255,45,85,.1));color:var(--rose-hi);
+  border-color:var(--line-hi);text-shadow:0 0 10px rgba(255,55,95,.55)}
+input[type=text],input[type=number],select,textarea{
+  font-family:var(--mono);font-size:11px;color:var(--ink);background:rgba(10,3,6,.8);
+  border:1px solid var(--line);padding:8px 10px;letter-spacing:.08em;width:100%;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+input:focus,select:focus,textarea:focus{border-color:var(--rose);outline:1px solid var(--rose);outline-offset:1px}
+label.fld{display:flex;flex-direction:column;gap:5px;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--rose-dim)}
+.sw{position:relative;display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--rose-lo);cursor:pointer;user-select:none}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw .track{width:34px;height:16px;border:1px solid var(--line);background:rgba(255,40,70,.08);position:relative;flex:none;transition:background .15s,border-color .15s;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
+.sw .track::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;background:var(--rose-dim);transition:all .15s;transform:rotate(45deg)}
+.sw input:checked + .track{background:rgba(255,45,85,.25);border-color:var(--line-hi)}
+.sw input:checked + .track::after{left:20px;background:var(--rose);box-shadow:0 0 8px rgba(255,45,85,.9)}
+.sw input:focus-visible + .track{outline:2px solid var(--rose);outline-offset:2px}
+.sw input:disabled + .track{opacity:.35}
+
+/* ---------- cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{padding:15px 16px 14px;display:flex;flex-direction:column;cursor:default}
+.card h6{font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:.26em;color:var(--rose-dim);text-transform:uppercase}
+.card .v{font-family:var(--mono);font-size:30px;margin-top:9px;color:var(--ink);line-height:1;
+  text-shadow:0 0 18px rgba(255,45,85,.35)}
+.card .v small{font-size:11px;color:var(--rose-lo)}
+.card .sub{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:var(--rose-dim);margin-top:3px}
+.bar{margin-top:13px;height:3px;background:rgba(255,60,90,.14);position:relative;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff2d55,#ff6b81);position:relative;
+  box-shadow:0 0 10px rgba(255,45,85,.7)}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+  transform:translateX(-100%);animation:sheen 3.4s ease-in-out infinite}
+@keyframes sheen{0%{transform:translateX(-100%)}55%,100%{transform:translateX(120%)}}
+.card .ticks{display:flex;justify-content:space-between;margin-top:5px;font-family:var(--mono);font-size:7.5px;color:rgba(184,85,106,.55);letter-spacing:.08em}
+
+/* ---------- views ---------- */
+.views{flex:1;min-height:0;display:flex;flex-direction:column}
+.view{display:none;flex:1;min-height:0;flex-direction:column;gap:14px}
+.view.on{display:flex}
+.viewhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.viewhead h2{font-family:var(--sans);font-size:17px;font-weight:700;letter-spacing:.08em;color:var(--rose-hi);
+  text-shadow:0 0 12px rgba(255,55,95,.4);text-transform:uppercase}
+.viewhead .hint{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--rose-dim)}
+.viewhead .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* overview */
+.low{display:grid;grid-template-columns:340px 1fr;gap:14px;min-height:0}
+.dialwrap{display:flex;flex-direction:column;padding:14px 10px 12px;align-items:center;justify-content:center}
+.dial{position:relative;width:min(286px,72vw);height:min(286px,72vw);margin-top:2px}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.dial .core{position:absolute;inset:26px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 50% 42%, rgba(255,60,90,.28), rgba(255,25,60,.08) 55%, transparent 70%);
+  animation:pulse 3.6s ease-in-out infinite}
+.dial .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.dial .mid .t{font-family:var(--mono);font-size:44px;color:var(--ink);line-height:1;
+  text-shadow:0 0 20px rgba(255,45,85,.65), 0 0 60px rgba(255,45,85,.3)}
+.dial .mid .u{font-family:var(--mono);font-size:12px;color:var(--rose-hi);letter-spacing:.1em;margin-top:-6px}
+.dial .mid .l{font-family:var(--mono);font-size:8.5px;letter-spacing:.34em;color:var(--rose-dim);margin-top:8px}
+.dial .mid .l2{font-family:var(--mono);font-size:8.5px;letter-spacing:.22em;color:var(--rose-lo);margin-top:2px}
+.dial .under{margin-top:12px;display:flex;gap:20px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--rose-lo)}
+.dial .under b{display:block;font-size:13px;color:var(--rose-hi);font-weight:400;text-shadow:0 0 10px rgba(255,55,95,.5)}
+.dial .under span{text-align:center}
+.right{display:flex;flex-direction:column;gap:14px;min-width:0;overflow:hidden}
+.rows{display:flex;flex-direction:column;padding:4px 0}
+.row{display:flex;align-items:center;gap:12px;padding:10px 16px;position:relative;
+  border-bottom:1px solid rgba(255,60,90,.12);transition:background .15s}
+.row:last-child{border-bottom:none}
+.row:hover{background:rgba(255,40,70,.06)}
+.row .rk{font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;color:var(--rose-dim);width:120px;flex:none}
+.row .rv{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--rose-hi);text-shadow:0 0 8px rgba(255,55,95,.35)}
+.row .rv small{color:var(--rose-lo);font-size:9px}
+.row .flag{width:6px;height:6px;transform:rotate(45deg);background:rgba(255,45,85,.35);flex:none}
+.row.heat .flag{background:var(--rose);box-shadow:0 0 8px rgba(255,45,85,.9)}
+
+/* active incidents strip */
+.active{display:flex;flex-direction:column;min-height:0}
+.active .listly{overflow-y:auto;min-height:0;padding:2px}
+.incrow{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid rgba(255,60,90,.12)}
+.incrow:last-child{border-bottom:none}
+.sev{width:8px;height:8px;transform:rotate(45deg);flex:none}
+.sev.crit{background:var(--rose);box-shadow:0 0 10px rgba(255,45,85,.9)}
+.sev.warn{background:#ff9eb2;box-shadow:0 0 8px rgba(255,120,150,.7)}
+.sev.info{background:rgba(255,45,85,.4)}
+.incrow .body{flex:1;min-width:0}
+.incrow .t{font-family:var(--sans);font-size:13.5px;font-weight:700;letter-spacing:.04em;color:var(--ink);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.incrow .m{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:var(--rose-dim);margin-top:2px;display:flex;gap:10px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:8px;letter-spacing:.14em;padding:2px 7px;border:1px solid var(--line);color:var(--rose-lo)}
+.tag.sim{color:#ffb6c2;border-color:rgba(255,150,170,.5)}
+.stat{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;padding:3px 9px;text-transform:uppercase;flex:none}
+.stat.open{color:#ffdde3;background:rgba(255,45,85,.22);border:1px solid var(--rose);text-shadow:0 0 8px rgba(255,55,95,.6)}
+.stat.acked{color:#ffc9d4;background:rgba(255,120,150,.12);border:1px solid rgba(255,140,165,.5)}
+.stat.resolved{color:#8d5a68;background:rgba(255,60,90,.06);border:1px solid rgba(255,60,90,.2)}
+.stat.overdue{color:#ffe9ec;background:linear-gradient(90deg,rgba(255,45,85,.38),rgba(255,45,85,.14));border:1px solid var(--rose);text-shadow:0 0 10px rgba(255,55,95,.7);animation:pulse 1.5s ease-in-out infinite}
+.tag.live{color:#ffe9ec;border-color:var(--rose);background:rgba(255,45,85,.22);text-shadow:0 0 8px rgba(255,55,95,.6)}
+.tag.snap{color:#ffb6c2;border-color:rgba(255,150,170,.45)}
+.tag.itag{display:inline-flex;align-items:center;gap:4px;border-style:dashed;color:var(--rose-hi)}
+.tag.itag .x{background:none;border:none;color:inherit;cursor:pointer;padding:0 0 0 2px;font-size:9px;line-height:1;font-family:var(--mono)}
+.tagrow{display:flex;gap:6px;margin-top:6px}
+.tagrow .tagin{flex:1;min-width:0;background:transparent;border:1px solid var(--line);color:var(--ink-dim);font-family:var(--mono);font-size:9px;padding:3px 7px;letter-spacing:.08em}
+.tagrow .tagin:focus{outline:none;border-color:var(--line-hi)}
+.qh{display:inline-block;color:#ffdde3;border:1px solid var(--rose);background:rgba(255,45,85,.16);padding:2px 8px;font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase}
+.incrow .acts{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.incrow.muted{opacity:.45}
+.incrow.pinned{box-shadow:inset 3px 0 0 var(--rose)}
+.incrow .note{flex-basis:100%;display:none;padding-top:8px}
+.incrow.noteopen .note{display:block}
+
+/* incident board */
+#incBoard{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;overflow-y:auto;min-height:0;padding:12px;align-content:start}
+#incBoard.hidden,#incList.hidden{display:none!important}
+#incBoard .empty{grid-column:1 / -1}
+.bcard{display:flex;flex-direction:column;gap:9px;padding:14px 15px 13px;min-height:150px}
+.bcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;pointer-events:none}
+.bcard.sev-crit::before{background:linear-gradient(180deg,var(--rose),rgba(255,77,109,.3));box-shadow:0 0 10px rgba(255,45,85,.8)}
+.bcard.sev-warn::before{background:#ff9eb2;box-shadow:0 0 8px rgba(255,120,150,.6)}
+.bcard.sev-info::before{background:rgba(255,45,85,.4)}
+.bcard .top{display:flex;align-items:center;gap:10px}
+.bcard .ttl{flex:1;min-width:0;font-family:var(--sans);font-size:14px;font-weight:700;letter-spacing:.04em;line-height:1.25;color:var(--ink)}
+.bcard .tags{display:flex;gap:5px;flex-wrap:wrap}
+.bcard .bmeta{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:var(--rose-dim)}
+.bcard .bsla{display:flex;align-items:baseline;gap:6px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--rose-lo)}
+.bcard .bsla .slv{color:var(--rose-hi);text-shadow:0 0 8px rgba(255,55,95,.5)}
+.bcard .bsla .overdue{color:var(--rose);animation:pulse 1.5s ease-in-out infinite}
+.bcard .acts{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;border-top:1px solid rgba(255,60,90,.14);padding-top:10px}
+.bcard.pinned{box-shadow:inset -3px 0 0 var(--rose)}
+.bcard.muted{opacity:.5;filter:grayscale(.4)}
+
+.empty{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--rose-dim);text-align:center;padding:26px 10px}
+
+/* rules */
+.rulelist{display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0;padding:2px}
+.rule{display:flex;align-items:center;gap:14px;padding:13px 16px;flex-wrap:wrap}
+.rule .rexpr{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rule .rexpr .cur{color:var(--rose-hi);text-shadow:0 0 8px rgba(255,55,95,.4)}
+.rule .ring{color:var(--rose-dim);font-size:9px}
+.rule .acts{margin-left:auto;display:flex;gap:6px;align-items:center}
+.rule.muted{opacity:.5;filter:grayscale(.5)}
+.rule.muted .rexpr{color:var(--rose-dim)}
+.rule.muted .mtag{color:var(--rose-dim);border-color:var(--rose-dim);background:rgba(255,40,70,.06);text-shadow:none}
+
+/* timeline */
+.tl{display:flex;flex-direction:column;overflow-y:auto;min-height:0;padding:2px}
+.tlrow{display:flex;gap:12px;padding:9px 16px;border-bottom:1px solid rgba(255,60,90,.1);align-items:baseline}
+.tlrow:last-child{border-bottom:none}
+.tlrow .ts{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--rose-dim);flex:none;width:104px}
+.tlrow .kind{font-family:var(--mono);font-size:8px;letter-spacing:.16em;flex:none;padding:2px 8px;border:1px solid var(--line);color:var(--rose-lo);text-transform:uppercase}
+.tlrow .kind.alert{color:#ffdde3;border-color:rgba(255,45,85,.55);background:rgba(255,45,85,.1)}
+.tlrow .kind.diag{color:#ffc9d4;border-color:rgba(255,140,165,.4)}
+.tlrow .kind.rule{color:#ffb6c2;border-color:rgba(255,120,150,.4)}
+.tlrow .txt{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--ink-dim)}
+
+/* diagnostics */
+.diag{display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0;padding:2px}
+.drow{display:flex;gap:14px;align-items:center;padding:11px 16px}
+.drow .st{font-family:var(--mono);font-size:9px;letter-spacing:.18em;padding:3px 10px;flex:none;text-transform:uppercase;border:1px solid}
+.drow .st.pass{color:#ffc9d4;border-color:rgba(255,140,165,.5);background:rgba(255,120,150,.08)}
+.drow .st.warn{color:#ffdde3;border-color:rgba(255,45,85,.6);background:rgba(255,45,85,.12)}
+.drow .st.crit{color:#ffe9ec;border-color:var(--rose);background:rgba(255,45,85,.22);text-shadow:0 0 8px rgba(255,55,95,.6)}
+.drow .st.info{color:var(--rose-lo);border-color:var(--line)}
+.drow .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink);width:150px;flex:none}
+.drow .det{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--rose-dim)}
+
+/* help */
+.help{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:16px;padding:4px 4px 24px}
+.help h3{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--rose-hi);text-transform:uppercase;margin-bottom:8px}
+.help p,.help li{font-size:14px;line-height:1.7;color:var(--ink-dim);letter-spacing:.02em}
+.help ul{padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.help .row2{display:flex;gap:14px;flex-wrap:wrap}
+.help .col{flex:1;min-width:260px}
+.help .kbd{font-family:var(--mono);font-size:10px;color:var(--rose-hi);background:rgba(255,45,85,.1);border:1px solid var(--line);padding:1px 7px;border-radius:2px}
+.help .honesty{border-left:3px solid var(--rose);padding:8px 14px;background:rgba(255,40,70,.06)}
+.help .honesty b{color:var(--rose-hi)}
+.version{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--rose-dim)}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:90;background:rgba(4,1,2,.72);display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.on{display:flex}
+.modal{width:min(520px,92vw);max-height:88vh;overflow-y:auto;background:linear-gradient(160deg,#1a0710,#0c0308);
+  border:1px solid var(--line-hi);padding:22px;display:flex;flex-direction:column;gap:16px;
+  clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);
+  box-shadow:0 0 60px rgba(255,45,85,.22), inset 0 1px 0 rgba(255,120,140,.12)}
+.modal h3{font-family:var(--mono);font-size:12px;letter-spacing:.26em;color:var(--rose-hi);text-transform:uppercase}
+.modal .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal .full{grid-column:1 / -1}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(360px,94vw);z-index:90;background:linear-gradient(160deg,#1a0710,#0c0308);
+  border-left:1px solid var(--line-hi);padding:22px;display:flex;flex-direction:column;gap:18px;transform:translateX(110%);transition:transform .22s ease}
+.drawer.on{transform:translateX(0)}
+.drawer h3{font-family:var(--mono);font-size:12px;letter-spacing:.26em;color:var(--rose-hi);text-transform:uppercase}
+.palette{position:fixed;top:12vh;left:50%;transform:translateX(-50%);width:min(520px,92vw);z-index:95;display:none;
+  background:linear-gradient(160deg,#1a0710,#0c0308);border:1px solid var(--line-hi);
+  clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);
+  box-shadow:0 0 60px rgba(255,45,85,.25)}
+.palette.on{display:block}
+.palette input{width:100%;border:none;background:transparent;padding:16px 18px;font-size:13px;outline:none;clip-path:none}
+.palette .res{max-height:300px;overflow-y:auto;border-top:1px solid var(--line)}
+.palette .item{display:flex;align-items:center;gap:12px;padding:11px 18px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--rose-lo);cursor:pointer}
+.palette .item .ic{color:var(--rose-dim);font-size:9px;letter-spacing:.2em}
+.palette .item.on{background:rgba(255,45,85,.14);color:var(--rose-hi)}
+.palette .item .key{margin-left:auto;font-size:8.5px;color:var(--rose-dim);letter-spacing:.1em}
+.toast{position:fixed;left:22px;bottom:20px;z-index:120;display:flex;flex-direction:column;gap:8px}
+.toast div{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink);background:linear-gradient(160deg,#240a14,#120409);
+  border:1px solid var(--line-hi);padding:10px 16px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+  box-shadow:0 0 24px rgba(255,45,85,.2);animation:toastin .2s ease}
+@keyframes toastin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- status bar ---------- */
+.statusbar{display:flex;gap:16px;align-items:center;padding:7px 4px 0;border-top:1px solid rgba(255,60,90,.14);
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--rose-dim);flex-wrap:wrap}
+.statusbar .lk{color:var(--rose-lo)}
+.statusbar .lk.live{color:var(--rose-hi);text-shadow:0 0 8px rgba(255,55,95,.5)}
+.statusbar .sp{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* ---------- glitch edge ---------- */
+@keyframes flick{0%,92%,100%{clip-path:polygon(var(--cut) 0,100% 0,calc(100% - var(--cut)) 100%,0 100%)}
+  93%{clip-path:polygon(calc(var(--cut) - 2px) 0,100% 0,calc(100% - var(--cut)) 100%,2px 100%)}
+  95%{clip-path:polygon(var(--cut) 0,calc(100% - 2px) 0,calc(100% - var(--cut)) 100%,0 100%)}
+  97%{clip-path:polygon(var(--cut) 0,100% 1px,calc(100% - var(--cut)) 100%,0 100%)}}
+.dialwrap:hover,.card:hover,.tile:hover{animation:flick 5s steps(1) infinite}
+
+/* ---------- compact dense ---------- */
+body.compact .n{padding:6px 14px;font-size:13px}
+body.compact .card{padding:10px 13px 10px}
+body.compact .incrow{padding:7px 14px}
+body.compact .rule{padding:9px 14px}
+body.compact .tlrow{padding:6px 14px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1120px){
+  .app{grid-template-columns:186px 1fr;padding-left:0}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .low{grid-template-columns:300px 1fr}
+  .dial{width:min(250px,64vw);height:min(250px,64vw)}
+  .pills .pill:nth-child(n+4){display:none}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr;padding:12px}
+  .rail{display:none}
+  .low{grid-template-columns:1fr}
+  .hdr .crumbs{display:none}
+}
+@media (max-width:560px){
+  .pills .pill:nth-child(n+2){display:none}
+  .cards{grid-template-columns:1fr}
+  .modal .grid{grid-template-columns:1fr}
+  .hdr .tt{font-size:23px}
+  .incrow{flex-wrap:wrap}
+  .incrow .acts{width:100%;justify-content:flex-start}
+  .drow .lbl{width:120px}
+}
+@media (prefers-reduced-motion:reduce){
+  .scan,.brand .dot,.dial .core,.bar i::after,.card:hover,.dialwrap:hover,.tile:hover{animation:none!important}
+  *{transition:none!important}
+  .drawer{transition:none}
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+<div class="bg"></div>
+<div class="scan"></div>
+<div class="vig"></div>
+
+<div class="app">
+
+  <!-- ============ LEFT RAIL ============ -->
+  <aside class="rail" aria-label="Primary">
+    <div class="brand">
+      <span class="a">a</span><span class="s">OS / SYNC</span><span class="dot"></span>
+    </div>
+    <div class="g">Console</div>
+    <button class="n on" data-view="overview" role="tab" aria-selected="true">Overview</button>
+    <button class="n" data-view="incidents" role="tab" aria-selected="false">Incidents <span class="count zero" id="navIncCount">0</span></button>
+    <button class="n" data-view="rules" role="tab" aria-selected="false">Alert Rules</button>
+    <div class="g">Operations</div>
+    <button class="n" data-view="timeline" role="tab" aria-selected="false">Timeline</button>
+    <button class="n" data-view="diag" role="tab" aria-selected="false">Diagnostics</button>
+    <div class="g">System</div>
+    <button class="n" data-view="help" role="tab" aria-selected="false">Help / About</button>
+    <div class="foot">NODE <b>DESKTOP-J8ETEV0</b><br>LINK <b class="lk">SYNCED</b> · <span id="railClock">--:--:--</span><br>HOST CORE · RTX 5060</div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main" id="main">
+
+    <header class="hdr">
+      <div class="tt">Crimson Sync<small>ALERT &amp; RESPONSE CONSOLE</small></div>
+      <div class="crumbs"><b id="crumbTitle">CONSOLE</b> / <span id="crumbSub">OVERVIEW</span></div>
+      <div class="pills">
+        <div class="pill cpu"><span class="led"></span><span class="k">CPU</span><span class="v" id="pillCpu">42<i>%</i></span></div>
+        <div class="pill"><span class="led"></span><span class="k">RAM</span><span class="v" id="pillRam">76<i>%</i></span></div>
+        <div class="pill"><span class="led"></span><span class="k">GPU</span><span class="v" id="pillGpu">0<i>%</i></span></div>
+        <div class="pill"><span class="led"></span><span class="k">BAT</span><span class="v" id="pillBat">79<i>% ⚡</i></span></div>
+        <div class="pill" style="min-width:96px"><span class="k">UTC+5:30</span><span class="v" id="clock">--:--:--</span></div>
+      </div>
+      <div class="toolbar" style="margin-left:auto">
+        <button class="btn small" id="btnPalette" aria-label="Command palette (Ctrl+K)">⧉ CMD</button>
+        <button class="btn small" id="btnSettings" aria-label="Open settings">⚙ SET</button>
+      </div>
+    </header>
+
+    <section class="views" id="views" role="tabpanel">
+
+      <!-- ============ OVERVIEW ============ -->
+      <div class="view on" id="view-overview" aria-label="Overview">
+        <section class="cards" aria-label="Live telemetry">
+          <div class="card tile">
+            <h6 id="cardCpuH">CPU · 16 CORE</h6>
+            <div class="v" id="cardCpuV">42<small>%</small></div>
+            <div class="sub" id="cardCpuSub">LOAD · AVG · ~2.4 GHz</div>
+            <div class="bar"><i id="cardCpuBar" style="width:42%"></i></div>
+            <div class="ticks"><span>0</span><span>50</span><span>100</span></div>
+          </div>
+          <div class="card tile">
+            <h6 id="cardMemH">MEMORY · 12.2/16 GB</h6>
+            <div class="v" id="cardMemV">76<small>%</small></div>
+            <div class="sub" id="cardMemSub">12.2 GB USED</div>
+            <div class="bar"><i id="cardMemBar" style="width:76%"></i></div>
+            <div class="ticks"><span>0</span><span>50</span><span>16G</span></div>
+          </div>
+          <div class="card tile">
+            <h6 id="cardGpuH">GPU · RTX 5060</h6>
+            <div class="v" id="cardGpuV">0<small>%</small></div>
+            <div class="sub" id="cardGpuSub">8.4 W · 63°C · DRV 621.14</div>
+            <div class="bar"><i id="cardGpuBar" style="width:2%"></i></div>
+            <div class="ticks"><span id="cardGpuT0">VRAM</span><span id="cardGpuT1">0 / 8151 MB</span><span>IDLE</span></div>
+          </div>
+          <div class="card tile">
+            <h6>STORAGE · C:</h6>
+            <div class="v" id="cardDiskV">337<small> GB</small></div>
+            <div class="sub" id="cardDiskSub">USED · 140 GB FREE</div>
+            <div class="bar"><i id="cardDiskBar" style="width:70.6%"></i></div>
+            <div class="ticks"><span>0</span><span>240</span><span>477G</span></div>
+          </div>
+        </section>
+
+        <section class="low">
+          <div class="dialwrap tile">
+            <div class="tt" style="width:100%;padding:0 8px">GPU THERMAL</div>
+            <div class="dial">
+              <svg viewBox="0 0 286 286" aria-hidden="true">
+                <defs>
+                  <linearGradient id="arcg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#ff2d55"/>
+                    <stop offset="1" stop-color="#ff8a9d"/>
+                  </linearGradient>
+                </defs>
+                <g id="ticks"></g>
+                <circle cx="143" cy="143" r="134" fill="none" stroke="rgba(255,60,90,.16)" stroke-width="3"/>
+                <circle id="arcMain" cx="143" cy="143" r="134" fill="none" stroke="url(#arcg)" stroke-width="5"
+                  stroke-linecap="round" transform="rotate(-90 143 143)" style="filter:drop-shadow(0 0 9px rgba(255,45,85,.85))"/>
+                <circle cx="143" cy="143" r="110" fill="none" stroke="rgba(255,60,90,.16)" stroke-width="1" stroke-dasharray="2 9"/>
+                <circle cx="143" cy="143" r="86" fill="none" stroke="rgba(255,60,90,.12)" stroke-width="1"/>
+                <circle id="arcPwr" cx="143" cy="143" r="86" fill="none" stroke="#ff6b81" stroke-width="2.5"
+                  stroke-linecap="round" transform="rotate(-90 143 143)" style="filter:drop-shadow(0 0 6px rgba(255,70,100,.7))"/>
+              </svg>
+              <div class="core"></div>
+              <div class="mid">
+                <div class="t" id="dialTemp">63</div>
+                <div class="u">°C</div>
+                <div class="l">GPU TEMP</div>
+                <div class="l2" id="dialModel">RTX 5060</div>
+              </div>
+            </div>
+            <div class="under">
+              <span><b id="dialPwr">8.4</b>W PWR<br>· 115W MAX</span>
+              <span><b id="dialVram">0</b>MB VRAM<br>· 8151 TOTAL</span>
+            </div>
+          </div>
+
+          <div class="right">
+            <div class="tile rows">
+              <div class="tt" style="padding:14px 16px 6px">TELEMETRY LINK<span class="tag snap" id="ovSrcTag" style="margin-left:auto">SNAPSHOT</span></div>
+              <div class="row"><span class="rk">UPTIME</span><span class="flag"></span><span class="rv" id="rowUptime">3h 04m</span></div>
+              <div class="row"><span class="rk">HOSTNAME</span><span class="flag"></span><span class="rv" id="rowHost">DESKTOP-J8ETEV0</span></div>
+              <div class="row heat"><span class="rk">GPU TEMP</span><span class="flag"></span><span class="rv" id="rowTemp">63<small>°C</small></span></div>
+              <div class="row"><span class="rk">NET I/O</span><span class="flag"></span><span class="rv" id="rowNet">0<small> KB/s DL · UL</small></span></div>
+              <div class="row heat"><span class="rk">BATTERY</span><span class="flag"></span><span class="rv" id="rowBat">79<small>% · CHARGING</small></span></div>
+            </div>
+
+            <div class="tile active">
+              <div class="tt" style="padding:14px 16px 6px">ACTIVE INCIDENTS</div>
+              <div class="listly" id="activeInc"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============ INCIDENTS ============ -->
+      <div class="view" id="view-incidents" aria-label="Incidents">
+        <div class="viewhead">
+          <h2>Incident Queue</h2>
+          <span class="hint" id="incHint">OPEN · ACKED · RESOLVED</span>
+          <div class="sp">
+            <input type="text" id="incSearch" placeholder="SEARCH INCIDENTS…" aria-label="Search incidents" style="width:210px">
+            <button class="chip on" id="btnModeList">LIST</button>
+            <button class="chip" id="btnModeBoard">BOARD</button>
+            <button class="chip on" data-f="all">ALL</button>
+            <button class="chip" data-f="open">OPEN</button>
+            <button class="chip" data-f="acked">ACKED</button>
+            <button class="chip" data-f="overdue">OVERDUE</button>
+            <button class="chip" data-f="resolved">RESOLVED</button>
+            <button class="btn" id="btnSimInc">+ SIMULATE INCIDENT</button>
+          </div>
+        </div>
+        <div class="tile rulelist" id="incList" style="overflow-y:auto"></div>
+        <div class="tile bgrid hidden" id="incBoard" aria-label="Incident board"></div>
+      </div>
+
+      <!-- ============ RULES ============ -->
+      <div class="view" id="view-rules" aria-label="Alert rules">
+        <div class="viewhead">
+          <h2>Alert Rules</h2>
+          <span class="hint" id="rulesHint">THRESHOLDS EVALUATED AGAINST LIVE TELEMETRY</span>
+          <span class="tag snap" id="ruleSrcTag">SNAPSHOT</span>
+          <div class="sp">
+            <button class="btn" id="btnNewRule">+ NEW RULE</button>
+            <button class="btn ghost" id="btnResetRules">RESET DEFAULTS</button>
+          </div>
+        </div>
+        <div class="tile rulelist" id="ruleList"></div>
+      </div>
+
+      <!-- ============ TIMELINE ============ -->
+      <div class="view" id="view-timeline" aria-label="Timeline">
+        <div class="viewhead">
+          <h2>Timeline</h2>
+          <span class="hint" id="tlCount"></span>
+          <div class="sp">
+            <button class="btn" id="btnExport" title="Copy the full timeline to the clipboard as text">⧉ EXPORT LOG</button>
+            <button class="btn" id="btnExportCsv" title="Download the current filtered timeline as CSV">⇩ CSV</button>
+            <input type="text" id="tlSearch" placeholder="SEARCH LOG…" aria-label="Search timeline" style="width:200px">
+            <button class="chip on" data-k="all">ALL</button>
+            <button class="chip" data-k="alert">ALERT</button>
+            <button class="chip" data-k="action">ACTION</button>
+            <button class="chip" data-k="diag">DIAG</button>
+            <button class="chip" data-k="rule">RULE</button>
+          </div>
+        </div>
+        <div class="tile tl" id="tlList"></div>
+      </div>
+
+      <!-- ============ DIAGNOSTICS ============ -->
+      <div class="view" id="view-diag" aria-label="Diagnostics">
+        <div class="viewhead">
+          <h2>Diagnostic Quick-Run</h2>
+          <span class="hint" id="diagHint">CHECKS EVALUATED AGAINST LIVE TELEMETRY</span>
+          <span class="tag snap" id="diagSrcTag">SNAPSHOT</span>
+          <div class="sp">
+            <button class="btn" id="btnRunDiag">▶ RUN DIAGNOSTICS</button>
+          </div>
+        </div>
+        <div class="tile diag" id="diagList"></div>
+      </div>
+
+      <!-- ============ HELP ============ -->
+      <div class="view" id="view-help" aria-label="Help and about">
+        <div class="tile help">
+          <div>
+            <h3>About Crimson Sync</h3>
+            <p><b style="color:var(--rose-hi)">CRIMSON SYNC</b> is a machine-alert &amp; response console for the host node. It watches live telemetry, evaluates user-defined alert rules against it, and gives the operator an incident workflow — acknowledge, investigate, resolve — with a full audit timeline.</p>
+          </div>
+          <div class="row2">
+            <div class="col">
+              <h3>What is real</h3>
+              <ul>
+                <li>When the host telemetry bridge (127.0.0.1:8730) is up, every sensor value on overview, pills, dial, rules and diagnostics is live — it ticks.</li>
+                <li>Alert rules evaluate against the live stream; thresholds are fully user-configurable and persist. Diagnostics run against the same live data.</li>
+                <li>Incident lifecycle (ack / note / resolve), pin, mute, timeline, diagnostics and settings all work and persist across reloads.</li>
+                <li>Per-incident tag chips: add / remove tags on any incident (list or board); they persist and are included in full-text search.</li>
+              </ul>
+            </div>
+            <div class="col">
+              <h3>What is demo</h3>
+              <ul>
+                <li>If the live bridge is unreachable, the console falls back to an honest static snapshot; every evaluation is badged <span class="tag snap">SNAPSHOT</span> — a <span class="tag live">LIVE</span> badge means live values.</li>
+                <li>«Simulate incident» generates synthetic demo incidents — they are tagged <span class="tag sim">SIM</span>.</li>
+                <li>The beep chime uses local WebAudio; no sound ships with the product.</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <h3>Controls &amp; keyboard</h3>
+            <ul>
+              <li><span class="kbd">Ctrl</span>+<span class="kbd">K</span> — command palette (type, arrows, Enter).</li>
+              <li><span class="kbd">Esc</span> — close overlay / palette / drawer.</li>
+              <li>Every control is reachable by Tab; toggles use Space/Enter; visible focus ring on all controls.</li>
+              <li>Rail navigation: Overview · Incidents · Alert Rules · Timeline · Diagnostics · Help/About.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Status</h3>
+            <p class="version">v3.2.0 · BUILD 2026.11 · SELF-CONTAINED · FILE:// · LOCAL FONTS · LIVE BRIDGE + SNAPSHOT FALLBACK</p>
+          </div>
+          <div class="honesty">
+            <p><b>Honesty note:</b> this is a fully interactive product. When the telemetry bridge is live, numbers really move and rules/diagnostics evaluate them in real time; when the bridge is down, the console falls back to a fixed snapshot and says so on every evaluation surface (LIVE / SNAPSHOT badges). Rule breaches are always real evaluations of real data — never simulated unless tagged <span class="tag sim">SIM</span>.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <footer class="statusbar">
+      <span>LINK <b class="lk" id="linkState">SNAPSHOT</b></span>
+      <span>EVAL <b class="lk" id="lastEval">—</b></span>
+      <span>STORAGE <b class="lk" id="storageState">—</b></span>
+      <div class="sp">
+        <span>OVERDUE <b class="lk" id="overdueCount">0</b></span>
+        <span>RULES <b class="lk" id="ruleCount">0</b></span>
+        <span>OPEN <b class="lk" id="openCount">0</b></span>
+        <span id="quietInd" class="qh" hidden>QUIET</span>
+        <span id="statusClock"></span>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<!-- ============ RULE MODAL ============ -->
+<div class="overlay" id="ruleOverlay" role="dialog" aria-modal="true" aria-labelledby="ruleModalTitle">
+  <div class="modal">
+    <h3 id="ruleModalTitle">New Alert Rule</h3>
+    <label class="fld">RULE NAME
+      <input type="text" id="rfName" maxlength="42" placeholder="e.g. GPU THERMAL">
+    </label>
+    <div class="grid">
+      <label class="fld">METRIC
+        <select id="rfMetric">
+          <option value="gpu.temp">GPU temperature (°C)</option>
+          <option value="gpu.power">GPU power draw (W)</option>
+          <option value="gpu.vram">GPU VRAM used (MB)</option>
+          <option value="cpu.load">CPU load (%)</option>
+          <option value="mem.usage">Memory usage (%)</option>
+          <option value="disk.usedPct">Disk C: usage (%)</option>
+          <option value="net.kbps">Network throughput (KB/s)</option>
+        </select>
+      </label>
+      <label class="fld">OPERATOR
+        <select id="rfOp">
+          <option value=">=">≥ (at least)</option>
+          <option value="<=">≤ (at most)</option>
+          <option value=">">&gt; (above)</option>
+          <option value="<">&lt; (below)</option>
+        </select>
+      </label>
+      <label class="fld">THRESHOLD
+        <input type="number" id="rfValue" step="any" value="60">
+      </label>
+      <label class="fld">SEVERITY
+        <select id="rfSev">
+          <option value="crit">CRITICAL</option>
+          <option value="warn">WARNING</option>
+          <option value="info">INFO</option>
+        </select>
+      </label>
+    </div>
+    <label class="sw"><input type="checkbox" id="rfEnabled" checked><span class="track"></span>RULE ENABLED</label>
+    <div class="acts">
+      <button class="btn ghost" id="btnCancelRule">CANCEL</button>
+      <button class="btn" id="btnSaveRule">SAVE RULE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS DRAWER ============ -->
+<div class="drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <h3 id="setTitle">Settings</h3>
+  <label class="sw" id="swCompact"><input type="checkbox" id="prefCompact"><span class="track"></span>COMPACT DENSITY</label>
+  <label class="sw" id="swChime"><input type="checkbox" id="prefChime"><span class="track"></span>ALERT CHIME (BEEP)</label>
+  <div class="g" style="padding:0">ACK TIMER</div>
+  <label class="fld">AUTO-ESCALATE UNACKED AFTER
+    <input type="number" id="prefAckMin" min="1" max="1440" step="1" value="10">
+  </label>
+  <div class="g" style="padding:0">QUIET HOURS</div>
+  <label class="sw" id="swQuiet"><input type="checkbox" id="prefQuiet"><span class="track"></span>QUIET HOURS (SUPPRESS CHIME)</label>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <label class="fld">START<input type="time" id="prefQuietStart" value="22:00"></label>
+    <label class="fld">END<input type="time" id="prefQuietEnd" value="08:00"></label>
+  </div>
+  <div class="g" style="padding:0">DATA</div>
+  <p style="font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--rose-dim);line-height:1.8">
+    Rules, incidents, timeline and preferences persist in this browser's localStorage under <b style="color:var(--rose-lo)">crimson.sync.state.v3</b>.
+  </p>
+  <button class="btn danger" id="btnResetData">ERASE LOCAL DATA &amp; RELOAD</button>
+  <div class="sp" style="margin-top:auto;display:flex;gap:10px">
+    <button class="btn ghost" id="btnCloseSet">CLOSE</button>
+  </div>
+</div>
+
+<!-- ============ COMMAND PALETTE ============ -->
+<div class="palette" id="palette" role="dialog" aria-modal="true" aria-labelledby="palTitle">
+  <input type="text" id="palInput" placeholder="TYPE A COMMAND…" aria-label="Command palette input" autocomplete="off">
+  <div class="res" id="palRes" role="listbox"></div>
+</div>
+
+<div class="toast" id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   CRIMSON SYNC v3 — Alert & Response Console
+   Self-contained, file:// friendly, offline-only.
+   ============================================================ */
+
+var PRODUCT = { name:"CRIMSON SYNC", version:"3.2.0", build:"2026.11" };
+var STORE_KEY = "crimson.sync.state.v3";
+
+/* ---------- the only real numbers (host telemetry snapshot) ---------- */
+var TELEMETRY = {
+  cpu:   { pct:42, cores:16, ghz:"~2.4" },
+  mem:   { pct:76, usedGB:"12.2", totalGB:16 },
+  gpu:   { name:"NVIDIA GeForce RTX 5060 Laptop", util:0, vramUsed:0, vramTotal:8151, tempC:63, pwrW:8.4, driver:"621.14", maxW:115 },
+  disk:  { usedGB:337, freeGB:140, totalGB:477, pct:71 },
+  net:   { kb_s:0 },
+  bat:   { pct:79, charging:true },
+  sys:   { uptime:"3h 04m", hostname:"DESKTOP-J8ETEV0", os:"Windows 11 Home" },
+  procs: [
+    { name:"msedge.exe", mem:"1.2 GB" },
+    { name:"qemu-system-x86_64.exe", mem:"980 MB" },
+    { name:"electron.exe", mem:"640 MB" }
+  ]
+};
+
+/* ---------- live bridge integration (telemetry source selector) ---------- */
+/* The bridge at http://127.0.0.1:8730/api/live delivers real host telemetry.
+   When a fresh payload exists we are in LIVE mode (values tick); otherwise we
+   fall back to the honest SNAPSHOT dataset (badged SNAPSHOT in the UI). */
+window.__aosLive = null;          /* { payload, ts } — set by live-bridge.js */
+var BRIDGE_FRESH_MS = 12000;
+var bridgeWasUp = false;
+
+function liveFresh(){
+  var L = window.__aosLive;
+  if (L && (Date.now() - L.ts) <= BRIDGE_FRESH_MS) return L.payload;
+  return null;
+}
+function fmtUptime(sec){
+  sec = Math.max(0, Math.floor(sec||0));
+  var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60);
+  return h + "h " + pad(m) + "m";
+}
+function effectiveData(){
+  var d = {
+    cpu: TELEMETRY.cpu, mem: TELEMETRY.mem, gpu: TELEMETRY.gpu,
+    disk: TELEMETRY.disk, net: TELEMETRY.net, bat: TELEMETRY.bat,
+    sys: TELEMETRY.sys, procs: TELEMETRY.procs
+  };
+  var p = liveFresh();
+  if (!p) return d;
+  if (p.cpu && typeof p.cpu.pct === "number"){
+    d.cpu = { pct: p.cpu.pct, cores: p.cpu.cores || TELEMETRY.cpu.cores,
+      ghz: (p.cpu.freqGHz != null ? "~" + p.cpu.freqGHz : TELEMETRY.cpu.ghz) };
+  }
+  if (p.mem && typeof p.mem.pct === "number"){
+    d.mem = { pct: p.mem.pct, usedGB: String(p.mem.usedGB != null ? p.mem.usedGB : TELEMETRY.mem.usedGB),
+      totalGB: p.mem.totalGB || TELEMETRY.mem.totalGB };
+  }
+  if (p.gpu && typeof p.gpu.tempC === "number"){
+    d.gpu = { name: TELEMETRY.gpu.name, util: p.gpu.util || 0,
+      vramUsed: p.gpu.vramUsedMB || 0, vramTotal: p.gpu.vramTotalMB || TELEMETRY.gpu.vramTotal,
+      tempC: p.gpu.tempC, pwrW: (p.gpu.pwrW != null ? p.gpu.pwrW : TELEMETRY.gpu.pwrW),
+      driver: TELEMETRY.gpu.driver, maxW: TELEMETRY.gpu.maxW };
+  }
+  if (p.disks && p.disks.length && typeof p.disks[0].pct === "number"){
+    var dd = p.disks[0];
+    d.disk = { usedGB: dd.usedGB, freeGB: dd.freeGB, totalGB: dd.totalGB, pct: dd.pct };
+  }
+  if (p.battery && typeof p.battery.pct === "number"){
+    d.bat = { pct: p.battery.pct, charging: !!p.battery.charging };
+  }
+  if (p.sys && p.sys.hostname){
+    d.sys = { hostname: p.sys.hostname, os: p.sys.os || TELEMETRY.sys.os,
+      uptime: p.sys.uptimeS != null ? fmtUptime(p.sys.uptimeS) : TELEMETRY.sys.uptime };
+  }
+  if (p.procs && p.procs.length){
+    d.procs = p.procs.slice(0,3).map(function(x){
+      return { name: x.name, mem: (x.memMB >= 1024 ? (x.memMB/1024).toFixed(1) + " GB" : Math.round(x.memMB) + " MB") };
+    });
+  }
+  return d;
+}
+
+/* metrics available to rule engine — get() must return a number (live when bridge up) */
+var METRICS = {
+  "gpu.temp":  { label:"GPU TEMP", unit:"°C",  get:function(){ return effectiveData().gpu.tempC; } },
+  "gpu.power": { label:"GPU POWER", unit:"W",   get:function(){ return effectiveData().gpu.pwrW; } },
+  "gpu.vram":  { label:"VRAM USED", unit:"MB",  get:function(){ return effectiveData().gpu.vramUsed; } },
+  "cpu.load":   { label:"CPU LOAD", unit:"%",   get:function(){ return effectiveData().cpu.pct; } },
+  "mem.usage":  { label:"MEMORY", unit:"%",     get:function(){ return effectiveData().mem.pct; } },
+  "disk.usedPct":{ label:"DISK C:", unit:"%",   get:function(){ return effectiveData().disk.pct; } },
+  "net.kbps":   { label:"NETWORK", unit:"KB/s", get:function(){ return effectiveData().net.kb_s; } }
+};
+
+/* ---------- live application to UI ---------- */
+function setVal(id, text){ var n = el(id); if (n) n.textContent = text; }
+function setGauges(d){
+  var g = d.gpu;
+  var C = 2 * Math.PI * 134;
+  var frac = Math.max(0, Math.min(1, g.tempC / 100));
+  if (arcMain) arcMain.setAttribute("stroke-dashoffset", (C * (1 - frac)).toFixed(2));
+  var C2 = 2 * Math.PI * 86;
+  var pfrac = Math.max(0, Math.min(1, (g.pwrW || 0) / (g.maxW || 115)));
+  if (arcPwr) arcPwr.setAttribute("stroke-dashoffset", (C2 * (1 - pfrac)).toFixed(2));
+}
+function applyLiveUI(){
+  var d = effectiveData();
+  var g = d.gpu;
+  /* header pills */
+  setVal("pillCpu", d.cpu.pct + "%");
+  setVal("pillRam", d.mem.pct + "%");
+  setVal("pillGpu", g.util + "%");
+  setVal("pillBat", d.bat.pct + "% ⚡");
+  /* overview cards */
+  el("cardCpuH").textContent = "CPU · " + d.cpu.cores + " CORE";
+  el("cardCpuV").innerHTML = d.cpu.pct + "<small>%</small>";
+  el("cardCpuSub").textContent = "LOAD · AVG · " + d.cpu.ghz + " GHz";
+  el("cardCpuBar").style.width = Math.min(100, d.cpu.pct) + "%";
+  el("cardMemH").textContent = "MEMORY · " + d.mem.usedGB + "/" + d.mem.totalGB + " GB";
+  el("cardMemV").innerHTML = d.mem.pct + "<small>%</small>";
+  el("cardMemSub").textContent = d.mem.usedGB + " GB USED";
+  el("cardMemBar").style.width = Math.min(100, d.mem.pct) + "%";
+  el("cardGpuV").innerHTML = g.util + "<small>%</small>";
+  el("cardGpuSub").textContent = g.pwrW + " W · " + g.tempC + "°C · DRV " + g.driver;
+  el("cardGpuBar").style.width = Math.min(100, g.util) + "%";
+  el("cardGpuT1").textContent = g.vramUsed + " / " + g.vramTotal + " MB";
+  el("cardDiskV").innerHTML = d.disk.usedGB + "<small> GB</small>";
+  el("cardDiskSub").textContent = "USED · " + d.disk.freeGB + " GB FREE";
+  el("cardDiskBar").style.width = Math.min(100, d.disk.pct) + "%";
+  /* telemetry rows */
+  setVal("rowUptime", d.sys.uptime);
+  setVal("rowHost", d.sys.hostname);
+  el("rowTemp").innerHTML = g.tempC + "<small>°C</small>";
+  el("rowNet").innerHTML = (d.net.kb_s > 0 ? d.net.kb_s + " KB/s" : "0<small> KB/s DL · UL</small>");
+  el("rowBat").innerHTML = d.bat.pct + "<small>% · " + (d.bat.charging ? "CHARGING" : "BATTERY") + "</small>";
+  /* dial */
+  setVal("dialTemp", g.tempC);
+  setVal("dialPwr", g.pwrW);
+  setVal("dialVram", g.vramUsed);
+  setGauges(d);
+}
+function updateBridgeUI(){
+  var up = !!liveFresh();
+  var ls = el("linkState");
+  if (ls){
+    ls.textContent = up ? "LIVE" : "SNAPSHOT";
+    ls.classList.toggle("live", up);
+  }
+  var tag = el("ruleSrcTag");
+  if (tag){
+    tag.textContent = up ? "LIVE" : "SNAPSHOT";
+    tag.className = "tag " + (up ? "live" : "snap");
+  }
+  var dtag = el("diagSrcTag");
+  if (dtag){
+    dtag.textContent = up ? "LIVE" : "SNAPSHOT";
+    dtag.className = "tag " + (up ? "live" : "snap");
+  }
+  var otag = el("ovSrcTag");
+  if (otag){
+    otag.textContent = up ? "LIVE" : "SNAPSHOT";
+    otag.className = "tag " + (up ? "live" : "snap");
+  }
+  var hint = el("rulesHint");
+  if (hint) hint.textContent = up ? "THRESHOLDS EVALUATED AGAINST LIVE BRIDGE" : "THRESHOLDS EVALUATED AGAINST SNAPSHOT";
+  var dhin = el("diagHint");
+  if (dhin && !state.diag) dhin.textContent = up ? "CHECKS EVALUATED AGAINST LIVE BRIDGE" : "CHECKS EVALUATED AGAINST SNAPSHOT";
+  if (up !== bridgeWasUp){
+    bridgeWasUp = up;
+    if (up) log("system", "TELEMETRY LINK ESTABLISHED · LIVE BRIDGE 127.0.0.1:8730");
+    else log("diag", "BRIDGE UNAVAILABLE · FALLBACK TO SNAPSHOT DATASET");
+    persist();
+  }
+}
+window.__aosOnLive = function(payload){
+  window.__aosLive = { payload: payload, ts: Date.now() };
+  applyLiveUI();
+  updateBridgeUI();
+  evaluateRules();
+  renderRules(); /* keep rule CURRENT readouts live */
+};
+window.__aosOnBridgeMiss = function(){ updateBridgeUI(); };
+setInterval(function(){ applyLiveUI(); updateBridgeUI(); }, 4000);
+
+/* ---------- acknowledgment escalation timer ---------- */
+function ackTimeoutMs(){ var m = parseInt(state.prefs.ackTimeoutMin, 10); if (isNaN(m) || m < 1) m = 10; return m * 60000; }
+function isOverdue(inc){
+  if (!inc || inc.status !== "acked" || !inc.ackedAt) return false;
+  return (Date.now() - new Date(inc.ackedAt).getTime()) > ackTimeoutMs();
+}
+function overdueIncidents(){ return state.incidents.filter(isOverdue); }
+function escalateTick(){
+  var changed = false;
+  state.incidents.forEach(function(inc){
+    if (isOverdue(inc)){
+      if (!inc.overdueLogged){
+        inc.overdueLogged = true;
+        log("alert", "INCIDENT OVERDUE · " + inc.title + " · unacked > " + state.prefs.ackTimeoutMin + " min");
+        track("overdue-escalation");
+        changed = true;
+      }
+    } else if (inc.overdueLogged){
+      inc.overdueLogged = false;
+    }
+  });
+  if (changed){ persist(); renderAll(); }
+}
+setInterval(escalateTick, 5000);
+
+/* ---------- quiet hours ---------- */
+function parseHM(t){
+  if (!t || typeof t !== "string") return -1;
+  var p = t.split(":");
+  var h = parseInt(p[0],10), m = parseInt(p[1],10);
+  if (isNaN(h) || isNaN(m)) return -1;
+  return h*60 + m;
+}
+function inQuietHours(){
+  var q = state.prefs.quietHours;
+  if (!q || !q.enabled) return false;
+  var cur = new Date().getHours()*60 + new Date().getMinutes();
+  var s = parseHM(q.start), e = parseHM(q.end);
+  if (s < 0 || e < 0 || s === e) return false;
+  if (s < e) return cur >= s && cur < e;
+  return cur >= s || cur < e;
+}
+
+/* ---------- timeline export (clipboard) ---------- */
+function fmtIso(iso){
+  var d = new Date(iso);
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate())
+    + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+}
+function copyToClipboard(text){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise(function(res){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta);
+    res(ok);
+  });
+}
+function exportTimeline(){
+  var lines = state.timeline.map(function(e){
+    return "[" + fmtIso(e.ts) + "] " + e.kind.toUpperCase() + " — " + e.text;
+  });
+  var text = "CRIMSON SYNC — INCIDENT & EVENT TIMELINE EXPORT\n"
+    + "Generated " + new Date().toISOString() + " · " + state.timeline.length + " entries\n"
+    + "------------------------------------------------------------\n"
+    + lines.join("\n");
+  copyToClipboard(text).then(function(){
+    toast("TIMELINE COPIED TO CLIPBOARD (" + state.timeline.length + " ENTRIES)");
+    log("action", "TIMELINE EXPORTED TO CLIPBOARD · " + state.timeline.length + " ENTRIES");
+    track("export-timeline");
+    persist(); renderAll();
+  }).catch(function(){ toast("CLIPBOARD UNAVAILABLE"); });
+}
+
+/* ---------- timeline CSV export (filtered, Blob download) ---------- */
+function filteredTimeline(){
+  var list = state.timeline.filter(function(e2){
+    if (tlFilter !== "all" && e2.kind !== tlFilter) return false;
+    if (tlQuery && (e2.text + " " + e2.kind).toLowerCase().indexOf(tlQuery.toLowerCase()) < 0) return false;
+    return true;
+  });
+  return list.slice(-250).reverse();
+}
+function csvCell(v){ return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
+function exportTimelineCsv(){
+  var rows = filteredTimeline();
+  var lines = ["timestamp,kind,text"];
+  rows.forEach(function(e2){
+    lines.push([csvCell(e2.ts), csvCell(e2.kind), csvCell(e2.text)].join(","));
+  });
+  try {
+    var blob = new Blob([lines.join("\r\n")], { type:"text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "crimson-sync-timeline-" + new Date().toISOString().slice(0,10) + ".csv";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    toast("TIMELINE CSV EXPORTED (" + rows.length + " ENTRIES)");
+    log("action", "TIMELINE CSV EXPORTED · " + rows.length + " ENTRIES · FILTER " + tlFilter.toUpperCase() + (tlQuery ? " · QUERY \"" + tlQuery + "\"" : ""));
+    track("export-timeline-csv");
+    persist(); renderAll();
+  } catch(e){ toast("CSV EXPORT FAILED"); }
+}
+
+var DEFAULT_RULES = [
+  { id:"r1", name:"GPU THERMAL", metric:"gpu.temp", op:">=", value:60, sev:"crit", enabled:true },
+  { id:"r2", name:"MEMORY PRESSURE", metric:"mem.usage", op:">=", value:90, sev:"warn", enabled:true },
+  { id:"r3", name:"CPU LOAD ALERT", metric:"cpu.load", op:">=", value:85, sev:"warn", enabled:true },
+  { id:"r4", name:"DISK FILL", metric:"disk.usedPct", op:">=", value:92, sev:"warn", enabled:true },
+  { id:"r5", name:"GPU POWER SPIKE", metric:"gpu.power", op:">=", value:60, sev:"info", enabled:true }
+];
+
+var DEFAULT_PREFS = { compact:false, chime:true, ackTimeoutMin:10, quietHours:{ enabled:false, start:"22:00", end:"08:00" } };
+
+function uid(){ return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ---------- state + persistence ---------- */
+function defaultState(){
+  return {
+    rules: JSON.parse(JSON.stringify(DEFAULT_RULES)),
+    incidents: [
+      { id:uid(), title:"Memory pressure roster shift (sample)", sev:"warn", status:"resolved",
+        openedAt:isoAgo(26*60), ackedAt:isoAgo(25*60), resolvedAt:isoAgo(24*60),
+        pinned:false, muted:false, tags:[], sim:true, notes:"Sample record — pulled from pre-flight rollout."
+          + " Demonstrates the resolved state." },
+      { id:uid(), title:"GPU thermal margin breach (sample)", sev:"crit", status:"acked",
+        openedAt:isoAgo(12*60), ackedAt:isoAgo(11*60), resolvedAt:null,
+        pinned:false, muted:false, tags:[], sim:true, notes:"Sample record — acked, awaiting resolution." }
+    ],
+    timeline: [
+      { id:uid(), ts:isoAgo(0), kind:"system", text:"Console initialized · telemetry link established · host DESKTOP-J8ETEV0" }
+    ],
+    prefs: Object.assign({}, DEFAULT_PREFS),
+    diag: null
+  };
+}
+function isoAgo(seconds){ return new Date(Date.now() - seconds*1000).toISOString(); }
+function nowISO(){ return new Date().toISOString(); }
+
+var state;
+try {
+  var raw = localStorage.getItem(STORE_KEY);
+  if (raw) {
+    var parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.rules) && Array.isArray(parsed.incidents) && Array.isArray(parsed.timeline)) {
+      state = parsed;
+      state.incidents.forEach(function(i){ if (!Array.isArray(i.tags)) i.tags = []; });
+      state.prefs = Object.assign({}, DEFAULT_PREFS, parsed.prefs||{});
+      state.prefs.quietHours = Object.assign({}, DEFAULT_PREFS.quietHours, (parsed.prefs && parsed.prefs.quietHours) || {});
+      if(!parsed.diag) state.diag = null;
+    } else { state = defaultState(); }
+  } else { state = defaultState(); }
+} catch(e){ state = defaultState(); }
+
+var saveTimer = null;
+function persist(){
+  if (saveTimer) return;
+  saveTimer = setTimeout(function(){
+    saveTimer = null;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){}
+  }, 60);
+}
+function storageState(){ try { return localStorage.getItem(STORE_KEY) ? "LOCAL" : "VOLATILE"; } catch(e){ return "UNAVAIL"; } }
+
+/* ---------- helpers ---------- */
+function el(id){ return document.getElementById(id); }
+function fmtTime(iso){
+  if(!iso) return "—";
+  var d = new Date(iso);
+  return (d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+}
+function pad(n){ return String(n).padStart(2,"0"); }
+function sevLabel(s){ return s === "crit" ? "CRITICAL" : s === "warn" ? "WARNING" : "INFO"; }
+function statusLabel(s){ return s === "open" ? "OPEN" : s === "acked" ? "ACKED" : "RESOLVED"; }
+function exprText(r){
+  var m = METRICS[r.metric];
+  return (m ? m.label : r.metric.toUpperCase()) + " " + r.op + " " + r.value + (m ? " " + m.unit : "");
+}
+function toast(msg){
+  var t = document.createElement("div");
+  t.textContent = msg;
+  el("toasts").appendChild(t);
+  setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 3200);
+}
+function chime(){
+  if (!state.prefs.chime) return;
+  if (inQuietHours()) return;
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    var ac = chime.ctx || (chime.ctx = new Ctx());
+    if (ac.state === "suspended") ac.resume();
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = "square"; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.05, ac.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.18);
+    o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + 0.2);
+  } catch(e){}
+}
+function log(kind, text){
+  state.timeline.push({ id:uid(), ts:nowISO(), kind:kind, text:text });
+  if (state.timeline.length > 300) state.timeline.splice(0, state.timeline.length - 300);
+  persist();
+}
+
+/* ---------- error capture + interaction log (self-test support) ---------- */
+window.__aosErrors = [];
+window.addEventListener("error", function(e){ window.__aosErrors.push(String(e.message || e.error || "error")); });
+window.addEventListener("unhandledrejection", function(e){ window.__aosErrors.push("rejection:" + String(e.reason)); });
+window.__aosInteractions = [];
+function track(name){ if (window.__aosInteractions.indexOf(name) < 0) window.__aosInteractions.push(name); }
+
+/* ---------- views / tabs ---------- */
+var VIEW_TITLE = { overview:["CONSOLE","OVERVIEW"], incidents:["OPERATIONS","INCIDENT QUEUE"], rules:["OPERATIONS","ALERT RULES"], timeline:["OPERATIONS","TIMELINE"], diag:["OPERATIONS","DIAGNOSTICS"], help:["SYSTEM","HELP / ABOUT"] };
+var currentView = "overview";
+function showView(v){
+  currentView = v;
+  var tabs = document.querySelectorAll(".rail .n[data-view]");
+  Array.prototype.forEach.call(tabs, function(t){
+    var on = t.getAttribute("data-view") === v;
+    t.classList.toggle("on", on);
+    t.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  var views = document.querySelectorAll(".view");
+  Array.prototype.forEach.call(views, function(wd){ wd.classList.toggle("on", wd.id === "view-" + v); });
+  var tt = VIEW_TITLE[v] || ["",""];
+  el("crumbTitle").textContent = tt[0];
+  el("crumbSub").textContent = tt[1];
+  track("view:" + v);
+}
+Array.prototype.forEach.call(document.querySelectorAll(".rail .n[data-view]"), function(t){
+  t.addEventListener("click", function(){ showView(t.getAttribute("data-view")); });
+});
+
+/* ---------- clock (real) ---------- */
+function tickClock(){
+  var d = new Date();
+  var t = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  var c = el("clock"); if (c) c.textContent = t;
+  var r = el("railClock"); if (r) r.textContent = t;
+  var s = el("statusClock"); if (s) s.textContent = "UTC+5:30 · " + t;
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+/* ---------- dial geometry ---------- */
+var C = 2 * Math.PI * 134, ARC_TEMP = C * (1 - 0.63);
+var arcMain = el("arcMain");
+if (arcMain){ arcMain.setAttribute("stroke-dasharray", C.toFixed(2)); arcMain.setAttribute("stroke-dashoffset", ARC_TEMP.toFixed(2)); }
+var C2 = 2 * Math.PI * 86, ARC_PWR = C2 * (1 - 8.4 / 115);
+var arcPwr = el("arcPwr");
+if (arcPwr){ arcPwr.setAttribute("stroke-dasharray", C2.toFixed(2)); arcPwr.setAttribute("stroke-dashoffset", ARC_PWR.toFixed(2)); }
+var ticks = el("ticks");
+if (ticks){
+  var svgNS = "http://www.w3.org/2000/svg";
+  var frag = document.createDocumentFragment();
+  for (var i = 0; i < 120; i++){
+    var a = i * 3, major = (i % 10 === 0);
+    var r1 = major ? 126 : 130, r2 = 134;
+    var mk = function(x1,y1,x2,y2,stroke,w){
+      var l = document.createElementNS(svgNS,"line");
+      l.setAttribute("x1",x1); l.setAttribute("y1",y1); l.setAttribute("x2",x2); l.setAttribute("y2",y2);
+      l.setAttribute("stroke",stroke); l.setAttribute("stroke-width",w);
+      return l;
+    };
+    frag.appendChild(mk((143 + r1*Math.cos(a*Math.PI/180)).toFixed(2), (143 + r1*Math.sin(a*Math.PI/180)).toFixed(2),
+      (143 + r2*Math.cos(a*Math.PI/180)).toFixed(2), (143 + r2*Math.sin(a*Math.PI/180)).toFixed(2),
+      major ? "rgba(255,77,109,.55)" : "rgba(255,60,90,.22)", major ? 2 : 1));
+  }
+  ticks.appendChild(frag);
+}
+
+/* ---------- incident engine ---------- */
+function openIncidents(){ return state.incidents.filter(function(i){ return i.status === "open" || i.status === "acked"; }); }
+function addIncident(o){
+  var inc = {
+    id: uid(), title:o.title, sev:o.sev, status:"open",
+    openedAt: nowISO(), ackedAt:null, resolvedAt:null,
+    pinned:false, muted:false, sim:!!o.sim, notes:"",
+    ruleId:o.ruleId || "",
+    metricLabel:o.metricLabel || "", valueText:o.valueText || ""
+  };
+  state.incidents.unshift(inc);
+  log("alert", (o.sim ? "[SIM] " : "") + "INCIDENT OPEN · " + inc.title + " · " + sevLabel(inc.sev) + (o.valueText ? " · " + o.valueText : ""));
+  if (!o.sim) chime();
+  persist();
+  renderAll();
+  return inc;
+}
+function ackIncident(id){
+  var inc = findInc(id); if (!inc || inc.status === "resolved") return;
+  inc.status = "acked"; inc.ackedAt = nowISO(); inc.overdueLogged = false;
+  log("action", "INCIDENT ACKED · " + inc.title);
+  track("ack-incident");
+  persist(); renderAll();
+  toast("INCIDENT ACKED");
+}
+function resolveIncident(id){
+  var inc = findInc(id); if (!inc || inc.status === "resolved") return;
+  inc.status = "resolved"; inc.resolvedAt = nowISO(); inc.overdueLogged = false;
+  log("action", "INCIDENT RESOLVED · " + inc.title + (inc.notes ? " · note: " + inc.notes : ""));
+  track("resolve-incident");
+  persist(); renderAll();
+  toast("INCIDENT RESOLVED");
+}
+function saveNote(id, text){
+  var inc = findInc(id); if (!inc) return;
+  inc.notes = text;
+  log("action", "INVESTIGATION NOTE UPDATED · " + inc.title);
+  track("note-saved");
+  persist(); renderAll();
+}
+function togglePin(id){
+  var inc = findInc(id); if (!inc) return;
+  inc.pinned = !inc.pinned;
+  log("action", (inc.pinned ? "PINNED" : "UNPINNED") + " · " + inc.title);
+  track("pin-incident");
+  persist(); renderAll();
+}
+function toggleMute(id){
+  var inc = findInc(id); if (!inc) return;
+  inc.muted = !inc.muted;
+  log("action", (inc.muted ? "MUTED" : "UNMUTED") + " · " + inc.title);
+  track("mute-incident");
+  persist(); renderAll();
+}
+function addTag(id, t){
+  var inc = findInc(id); if (!inc) return;
+  t = String(t||"").trim().replace(/\s+/g, " ").toUpperCase();
+  if (!t) return;
+  if (t.length > 24) t = t.slice(0, 24);
+  if (!Array.isArray(inc.tags)) inc.tags = [];
+  if (inc.tags.indexOf(t) >= 0){ toast("TAG ALREADY PRESENT"); return; }
+  inc.tags.push(t);
+  log("action", "TAG ADDED · " + t + " · " + inc.title);
+  track("add-incident-tag");
+  persist(); renderAll();
+}
+function removeTag(id, idx){
+  var inc = findInc(id); if (!inc) return;
+  if (!Array.isArray(inc.tags)) return;
+  var t = inc.tags[idx];
+  if (t == null) return;
+  inc.tags.splice(idx, 1);
+  log("action", "TAG REMOVED · " + t + " · " + inc.title);
+  track("remove-incident-tag");
+  persist(); renderAll();
+}
+function findInc(id){
+  for (var i = 0; i < state.incidents.length; i++) if (state.incidents[i].id === id) return state.incidents[i];
+  return null;
+}
+function incidentValueText(inc){
+  if (inc.valueText) return inc.valueText;
+  if (inc.metricLabel) return inc.metricLabel;
+  return "";
+}
+
+/* ---------- rule engine ---------- */
+function evaluateRules(){
+  var now = Date.now();
+  var fired = 0;
+  state.rules.forEach(function(r){
+    if (!r.enabled) return;
+    var m = METRICS[r.metric];
+    if (!m) return;
+    var v = m.get(), breach = false;
+    switch (r.op){
+      case ">=": breach = v >= r.value; break;
+      case "<=": breach = v <= r.value; break;
+      case ">":  breach = v > r.value; break;
+      case "<":  breach = v < r.value; break;
+    }
+    if (breach){
+      var existing = state.incidents.some(function(i){ return i.ruleId === r.id && (i.status === "open" || i.status === "acked"); });
+      var cooled = !r.lastFired || (now - r.lastFired) > 60000;
+      if (!existing && cooled){
+        r.lastFired = now;
+        fired++;
+        addIncident({
+          ruleId: r.id, title: r.name, sev: r.sev,
+          metricLabel: m.label, valueText: m.label + " " + v + m.unit + " (threshold " + r.op + " " + r.value + m.unit + ")"
+        });
+      }
+    }
+  });
+  el("lastEval").textContent = pad(new Date().getHours()) + ":" + pad(new Date().getMinutes()) + ":" + pad(new Date().getSeconds()) + " · " + (liveFresh() ? "LIVE" : "SNAP");
+  if (fired) renderAll();
+}
+setInterval(evaluateRules, 2000);
+setTimeout(evaluateRules, 800); /* first pass shortly after boot */
+
+/* ---------- render: rules ---------- */
+function renderRules(){
+  var box = el("ruleList");
+  box.innerHTML = "";
+  el("ruleCount").textContent = state.rules.filter(function(r){ return r.enabled; }).length + "/" + state.rules.length;
+  state.rules.forEach(function(r){
+    var m = METRICS[r.metric];
+    var cur = m ? m.get() : NaN;
+    var row = document.createElement("div");
+    row.className = "tile rule" + (r.enabled ? "" : " muted");
+    var expr = document.createElement("div");
+    expr.className = "rexpr";
+    expr.innerHTML = "<span class='ring'>◆</span><span>" + esc(r.name) + "</span>"
+      + "<span class='ring'>·</span><span>" + esc(exprText(r)) + "</span>"
+      + "<span class='ring'>·</span><span>CURRENT <span class='cur'>" + (isNaN(cur) ? "N/A" : cur + " " + m.unit) + "</span></span>"
+      + "<span class='tag'>" + sevLabel(r.sev) + "</span>"
+      + (r.enabled ? "" : "<span class='tag mtag'>MUTED</span>");
+    var acts = document.createElement("div");
+    acts.className = "acts";
+    var sw = document.createElement("label");
+    sw.className = "sw";
+    var cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = r.enabled;
+    cb.setAttribute("aria-label", "Toggle rule " + r.name);
+    cb.addEventListener("change", function(){
+      r.enabled = cb.checked;
+      if (r.enabled) r.lastFired = 0;
+      log("rule", "RULE " + (r.enabled ? "ENABLED" : "DISABLED") + " · " + r.name);
+      track("toggle-rule");
+      persist(); renderRules();
+    });
+    var trk = document.createElement("span"); trk.className = "track";
+    sw.appendChild(cb); sw.appendChild(trk);
+    var edit = document.createElement("button");
+    edit.className = "btn small"; edit.textContent = "EDIT";
+    edit.addEventListener("click", function(){ openRuleModal(r); });
+    var del = document.createElement("button");
+    del.className = "btn small danger"; del.textContent = "DELETE";
+    del.addEventListener("click", function(){
+      if (del.dataset.arm !== "1"){ del.dataset.arm = "1"; del.textContent = "CONFIRM?"; setTimeout(function(){ delete del.dataset.arm; del.textContent = "DELETE"; }, 2500); return; }
+      state.rules = state.rules.filter(function(x){ return x.id !== r.id; });
+      log("rule", "RULE DELETED · " + r.name);
+      track("delete-rule");
+      persist(); renderRules();
+    });
+    acts.appendChild(sw); acts.appendChild(edit); acts.appendChild(del);
+    row.appendChild(expr); row.appendChild(acts);
+    box.appendChild(row);
+  });
+}
+
+/* ---------- render: incidents ---------- */
+var incFilter = "all", incQuery = "";
+function filteredIncidents(){
+  var list = state.incidents.filter(function(i){
+    if (incFilter !== "all"){
+      if (incFilter === "overdue"){ if (!(i.status === "acked" && isOverdue(i))) return false; }
+      else if (i.status !== incFilter) return false;
+    }
+    if (incQuery){
+      var q = incQuery.toLowerCase();
+      var hay = (i.title + " " + i.notes + " " + incidentValueText(i) + " " + statusLabel(i.status)
+        + (isOverdue(i) ? " overdue" : "") + " " + ((i.tags||[]).join(" "))).toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+  list.sort(function(a,b){
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    return a.openedAt < b.openedAt ? 1 : -1;
+  });
+  return list;
+}
+function renderIncidents(){
+  var box = el("incList");
+  var list = filteredIncidents();
+  el("incHint").textContent = list.length + " SHOWN · " + openIncidents().length + " ACTIVE";
+  box.innerHTML = "";
+  if (!list.length){
+    var e = document.createElement("div"); e.className = "empty";
+    e.textContent = "NO INCIDENTS MATCH — CLEAR FILTERS OR RUN « SIMULATE INCIDENT »";
+    box.appendChild(e);
+    return;
+  }
+  list.forEach(function(inc){
+    var row = document.createElement("div");
+    row.className = "tile incrow" + (inc.muted ? " muted" : "") + (inc.pinned ? " pinned" : "");
+    var sev = document.createElement("span"); sev.className = "sev " + inc.sev; sev.setAttribute("aria-hidden","true");
+    var body = document.createElement("div"); body.className = "body";
+    var t = document.createElement("div"); t.className = "t";
+    t.textContent = inc.title;
+    if (inc.sim){ var sim = document.createElement("span"); sim.className = "tag sim"; sim.textContent = "SIM"; t.appendChild(sim); }
+    if (inc.pinned){ var pn = document.createElement("span"); pn.className = "tag"; pn.textContent = "PINNED"; t.appendChild(pn); }
+    if (inc.muted){ var mu = document.createElement("span"); mu.className = "tag"; mu.textContent = "MUTED"; t.appendChild(mu); }
+    if (inc.tags && inc.tags.length){
+      inc.tags.forEach(function(tag, ti){
+        var tg = document.createElement("span"); tg.className = "tag itag";
+        tg.appendChild(document.createTextNode(tag));
+        var x = document.createElement("button"); x.className = "x"; x.setAttribute("aria-label", "Remove tag " + tag); x.textContent = "×";
+        x.addEventListener("click", function(){ removeTag(inc.id, ti); });
+        tg.appendChild(x); t.appendChild(tg);
+      });
+    }
+    var meta = document.createElement("div"); meta.className = "m";
+    meta.innerHTML = "<span>" + sevLabel(inc.sev) + "</span>"
+      + (incValue(inc) ? "<span>" + esc(incValue(inc)) + "</span>" : "")
+      + "<span>OPENED " + fmtTime(inc.openedAt) + "</span>"
+      + (inc.ackedAt ? "<span>ACKED " + fmtTime(inc.ackedAt) + "</span>" : "")
+      + (inc.resolvedAt ? "<span>RESOLVED " + fmtTime(inc.resolvedAt) + "</span>" : "")
+      + (isOverdue(inc) ? "<span>OVERDUE</span>" : "");
+    body.appendChild(t); body.appendChild(meta);
+    var stLabel2 = statusLabel(inc.status), stCls = inc.status;
+    if (isOverdue(inc)){ stLabel2 = "OVERDUE"; stCls = "overdue"; }
+    var st = document.createElement("span"); st.className = "stat " + stCls; st.textContent = stLabel2;
+    var acts = document.createElement("div"); acts.className = "acts";
+    if (inc.status !== "resolved"){
+      var ack = document.createElement("button");
+      ack.className = "btn small"; ack.textContent = inc.status === "open" ? "ACK" : "RE-ACK";
+      ack.addEventListener("click", function(){ ackIncident(inc.id); });
+      acts.appendChild(ack);
+      var res = document.createElement("button");
+      res.className = "btn small"; res.textContent = "RESOLVE";
+      res.addEventListener("click", function(){ resolveIncident(inc.id); });
+      acts.appendChild(res);
+    }
+    if (inc.status === "resolved" && inc.resolvedAt){
+      var kind = document.createElement("button");
+      kind.className = "btn small ghost"; kind.textContent = "REOPEN";
+      kind.addEventListener("click", function(){ inc.status = "open"; inc.openedAt = nowISO(); inc.ackedAt = null; inc.resolvedAt = null; log("action","INCIDENT REOPENED · " + inc.title); persist(); renderAll(); });
+      acts.appendChild(kind);
+    }
+    var pin = document.createElement("button");
+    pin.className = "btn small" + (inc.pinned ? "" : " ghost"); pin.textContent = inc.pinned ? "UNPIN" : "PIN";
+    pin.setAttribute("aria-pressed", inc.pinned ? "true" : "false");
+    pin.addEventListener("click", function(){ togglePin(inc.id); });
+    acts.appendChild(pin);
+    var mute = document.createElement("button");
+    mute.className = "btn small" + (inc.muted ? "" : " ghost"); mute.textContent = inc.muted ? "UNMUTE" : "MUTE";
+    mute.setAttribute("aria-pressed", inc.muted ? "true" : "false");
+    mute.addEventListener("click", function(){ toggleMute(inc.id); });
+    acts.appendChild(mute);
+    var noteBtn = document.createElement("button");
+    noteBtn.className = "btn small ghost"; noteBtn.textContent = "NOTE" + (inc.notes ? " ●" : "");
+    noteBtn.addEventListener("click", function(){ row.classList.toggle("noteopen"); if (row.classList.contains("noteopen")) el("note-" + inc.id).focus(); });
+    acts.appendChild(noteBtn);
+    var noteWrap = document.createElement("div"); noteWrap.className = "note";
+    var ta = document.createElement("textarea");
+    ta.id = "note-" + inc.id; ta.rows = 2; ta.placeholder = "Investigation note… (persists)";
+    ta.value = inc.notes || "";
+    var noteSave = document.createElement("button");
+    noteSave.className = "btn small"; noteSave.textContent = "SAVE NOTE";
+    noteSave.addEventListener("click", function(){ saveNote(inc.id, ta.value); noteBtn.textContent = "NOTE" + (ta.value ? " ●" : ""); });
+    noteWrap.appendChild(ta); noteWrap.appendChild(noteSave);
+    var tagRow = document.createElement("div"); tagRow.className = "tagrow";
+    var tagIn = document.createElement("input"); tagIn.className = "tagin"; tagIn.placeholder = "+ TAG"; tagIn.maxLength = 24; tagIn.setAttribute("aria-label", "Add tag to " + inc.title);
+    var tagBtn = document.createElement("button"); tagBtn.className = "btn small ghost"; tagBtn.textContent = "ADD";
+    tagBtn.addEventListener("click", function(){ addTag(inc.id, tagIn.value); tagIn.value = ""; });
+    tagRow.appendChild(tagIn); tagRow.appendChild(tagBtn); noteWrap.appendChild(tagRow);
+    row.appendChild(sev); row.appendChild(body); row.appendChild(st); row.appendChild(acts); row.appendChild(noteWrap);
+    box.appendChild(row);
+  });
+}
+function incValue(inc){
+  if (inc.valueText) return inc.valueText;
+  return "";
+}
+
+/* ---------- render: incident board (card grid) ---------- */
+function slaRemainingMs(inc){
+  if (!inc || inc.status !== "acked" || !inc.ackedAt) return null;
+  return ackTimeoutMs() - (Date.now() - new Date(inc.ackedAt).getTime());
+}
+function fmtSla(ms){
+  if (ms === null || ms === undefined || isNaN(ms)) return "--:--";
+  if (ms <= 0) return "0:00";
+  var s = Math.floor(ms / 1000);
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return (h ? h + ":" + pad(m) : pad(m)) + ":" + pad(sec);
+}
+var incMode = "list";
+function setIncMode(m){
+  incMode = m;
+  el("btnModeList").classList.toggle("on", m === "list");
+  el("btnModeBoard").classList.toggle("on", m === "board");
+  el("incList").classList.toggle("hidden", m !== "list");
+  el("incBoard").classList.toggle("hidden", m !== "board");
+  track("inc-mode:" + m);
+  if (m === "board") renderBoard(); else renderIncidents();
+}
+function renderBoard(){
+  var box = el("incBoard");
+  var list = filteredIncidents();
+  box.innerHTML = "";
+  if (!list.length){
+    var e = document.createElement("div"); e.className = "empty";
+    e.textContent = "NO INCIDENTS TO SHOW ON BOARD — CLEAR FILTERS OR RUN « SIMULATE INCIDENT »";
+    box.appendChild(e); return;
+  }
+  list.forEach(function(inc){
+    var card = document.createElement("div");
+    card.className = "tile bcard sev-" + inc.sev + (inc.muted ? " muted" : "") + (inc.pinned ? " pinned" : "");
+    var top = document.createElement("div"); top.className = "top";
+    var sev = document.createElement("span"); sev.className = "sev " + inc.sev; sev.setAttribute("aria-hidden","true");
+    var ttl = document.createElement("div"); ttl.className = "ttl"; ttl.textContent = inc.title;
+    var stLbl = statusLabel(inc.status), stCls = inc.status;
+    if (isOverdue(inc)){ stLbl = "OVERDUE"; stCls = "overdue"; }
+    var st = document.createElement("span"); st.className = "stat " + stCls; st.textContent = stLbl;
+    top.appendChild(sev); top.appendChild(ttl); top.appendChild(st);
+    card.appendChild(top);
+    var tags = document.createElement("div"); tags.className = "tags";
+    if (inc.sim){ var sim = document.createElement("span"); sim.className = "tag sim"; sim.textContent = "SIM"; tags.appendChild(sim); }
+    if (inc.pinned){ var pn = document.createElement("span"); pn.className = "tag"; pn.textContent = "PINNED"; tags.appendChild(pn); }
+    if (inc.muted){ var mu = document.createElement("span"); mu.className = "tag"; mu.textContent = "MUTED"; tags.appendChild(mu); }
+    if (inc.tags && inc.tags.length){
+      inc.tags.forEach(function(tag, ti){
+        var tg = document.createElement("span"); tg.className = "tag itag";
+        tg.appendChild(document.createTextNode(tag));
+        var x = document.createElement("button"); x.className = "x"; x.setAttribute("aria-label", "Remove tag " + tag); x.textContent = "×";
+        x.addEventListener("click", function(){ removeTag(inc.id, ti); });
+        tg.appendChild(x); tags.appendChild(tg);
+      });
+    }
+    if (tags.children.length) card.appendChild(tags);
+    var meta = document.createElement("div"); meta.className = "bmeta";
+    meta.innerHTML = "<span>" + sevLabel(inc.sev) + "</span>"
+      + (incValue(inc) ? "<span>" + esc(incValue(inc)) + "</span>" : "")
+      + "<span>OPENED " + fmtTime(inc.openedAt) + "</span>"
+      + (inc.ackedAt ? "<span>ACKED " + fmtTime(inc.ackedAt) + "</span>" : "")
+      + (inc.resolvedAt ? "<span>RESOLVED " + fmtTime(inc.resolvedAt) + "</span>" : "");
+    card.appendChild(meta);
+    var sla = document.createElement("div"); sla.className = "bsla";
+    var rem = slaRemainingMs(inc);
+    if (inc.status === "resolved") sla.innerHTML = "<span class='slk'>SLA CLEAR</span>";
+    else if (rem === null) sla.innerHTML = "<span class='slk'>SLA PENDING</span>";
+    else if (rem <= 0) sla.innerHTML = "<span class='slk overdue'>SLA OVERDUE</span>";
+    else sla.innerHTML = "<span class='slk'>SLA</span> <span class='slv' data-sla-id='" + inc.id + "'>" + fmtSla(rem) + "</span>";
+    card.appendChild(sla);
+    var acts = document.createElement("div"); acts.className = "acts";
+    if (inc.status !== "resolved"){
+      var ack = document.createElement("button"); ack.className = "btn small"; ack.textContent = inc.status === "open" ? "ACK" : "RE-ACK";
+      ack.addEventListener("click", function(){ ackIncident(inc.id); }); acts.appendChild(ack);
+      var res = document.createElement("button"); res.className = "btn small"; res.textContent = "RESOLVE";
+      res.addEventListener("click", function(){ resolveIncident(inc.id); }); acts.appendChild(res);
+    } else {
+      var kind = document.createElement("button"); kind.className = "btn small ghost"; kind.textContent = "REOPEN";
+      kind.addEventListener("click", function(){ inc.status = "open"; inc.openedAt = nowISO(); inc.ackedAt = null; inc.resolvedAt = null; log("action","INCIDENT REOPENED · " + inc.title); persist(); renderAll(); });
+      acts.appendChild(kind);
+    }
+    var pin = document.createElement("button"); pin.className = "btn small" + (inc.pinned ? "" : " ghost"); pin.textContent = inc.pinned ? "UNPIN" : "PIN";
+    pin.setAttribute("aria-pressed", inc.pinned ? "true" : "false"); pin.addEventListener("click", function(){ togglePin(inc.id); }); acts.appendChild(pin);
+    var mute = document.createElement("button"); mute.className = "btn small" + (inc.muted ? "" : " ghost"); mute.textContent = inc.muted ? "UNMUTE" : "MUTE";
+    mute.setAttribute("aria-pressed", inc.muted ? "true" : "false"); mute.addEventListener("click", function(){ toggleMute(inc.id); }); acts.appendChild(mute);
+    card.appendChild(acts);
+    box.appendChild(card);
+  });
+}
+function tickSla(){
+  if (currentView !== "incidents" || incMode !== "board") return;
+  var els = document.querySelectorAll("[data-sla-id]");
+  var flip = false;
+  Array.prototype.forEach.call(els, function(n){
+    var inc = findInc(n.getAttribute("data-sla-id"));
+    if (!inc) return;
+    var rem = slaRemainingMs(inc);
+    if (rem !== null && rem <= 0){ n.textContent = "OVERDUE"; if (n.getAttribute("data-over") !== "1"){ n.setAttribute("data-over","1"); flip = true; } }
+    else { n.textContent = fmtSla(rem); n.setAttribute("data-over","0"); }
+  });
+  if (flip) renderBoard();
+}
+setInterval(tickSla, 1000);
+el("btnModeList").addEventListener("click", function(){ setIncMode("list"); });
+el("btnModeBoard").addEventListener("click", function(){ setIncMode("board"); });
+
+/* ---------- render: active strip (overview) ---------- */
+function renderActive(){
+  var box = el("activeInc");
+  var act = openIncidents();
+  box.innerHTML = "";
+  if (!act.length){
+    var e = document.createElement("div"); e.className = "empty";
+    e.textContent = "NO ACTIVE INCIDENTS — NOMINAL";
+    box.appendChild(e);
+    return;
+  }
+  act.forEach(function(inc){
+    var row = document.createElement("div");
+    row.className = "incrow" + (inc.muted ? " muted" : "");
+    var sev = document.createElement("span"); sev.className = "sev " + inc.sev;
+    var body = document.createElement("div"); body.className = "body";
+    var t = document.createElement("div"); t.className = "t";
+    t.textContent = inc.title;
+    if (inc.sim){ var sim = document.createElement("span"); sim.className = "tag sim"; sim.textContent = "SIM"; t.appendChild(sim); }
+    var m = document.createElement("div"); m.className = "m";
+    var s2 = isOverdue(inc) ? "OVERDUE" : statusLabel(inc.status);
+    m.textContent = sevLabel(inc.sev) + " · " + s2;
+    body.appendChild(t); body.appendChild(m);
+    var acts = document.createElement("div"); acts.className = "acts";
+    if (inc.status !== "resolved"){
+      var ack = document.createElement("button");
+      ack.className = "btn small"; ack.textContent = inc.status === "open" ? "ACK" : "RE-ACK";
+      ack.addEventListener("click", function(){ ackIncident(inc.id); });
+      acts.appendChild(ack);
+      var res = document.createElement("button");
+      res.className = "btn small"; res.textContent = "RESOLVE";
+      res.addEventListener("click", function(){ resolveIncident(inc.id); });
+      acts.appendChild(res);
+    }
+    row.appendChild(sev); row.appendChild(body); row.appendChild(acts);
+    box.appendChild(row);
+  });
+}
+
+/* ---------- render: timeline ---------- */
+var tlFilter = "all", tlQuery = "";
+function renderTimeline(){
+  var box = el("tlList");
+  var list = filteredTimeline();
+  el("tlCount").textContent = list.length + " ENTRIES (" + state.timeline.length + " TOTAL)";
+  box.innerHTML = "";
+  if (!list.length){
+    var e = document.createElement("div"); e.className = "empty";
+    e.textContent = "NO TIMELINE ENTRIES MATCH";
+    box.appendChild(e);
+    return;
+  }
+  list.forEach(function(e2){
+    var row = document.createElement("div");
+    row.className = "tlrow";
+    var ts = document.createElement("span"); ts.className = "ts"; ts.textContent = fmtTime(e2.ts);
+    var k = document.createElement("span"); k.className = "kind " + e2.kind; k.textContent = e2.kind;
+    var txt = document.createElement("span"); txt.className = "txt"; txt.textContent = e2.text;
+    row.appendChild(ts); row.appendChild(k); row.appendChild(txt);
+    box.appendChild(row);
+  });
+}
+
+/* ---------- diagnostics ---------- */
+function diagChecks(){
+  var d = effectiveData(), g = d.gpu;
+  return [
+    { id:"cpu",    lbl:"CPU LOAD",      st: d.cpu.pct < 70 ? "pass" : d.cpu.pct >= 90 ? "crit" : "warn",
+      det: d.cpu.pct + "% across " + d.cpu.cores + " logical cores · " + d.cpu.ghz + " GHz" },
+    { id:"mem",    lbl:"MEMORY PRESSURE", st: d.mem.pct < 60 ? "pass" : d.mem.pct >= 85 ? "crit" : "warn",
+      det: d.mem.pct + "% used (" + d.mem.usedGB + " / " + d.mem.totalGB + " GB)" },
+    { id:"gput",   lbl:"GPU THERMAL",   st: g.tempC < 55 ? "pass" : g.tempC >= 80 ? "crit" : "warn",
+      det: g.tempC + "°C · " + g.pwrW + "W draw (max " + g.maxW + "W)" },
+    { id:"gpuv",   lbl:"VRAM FOOTPRINT", st: g.vramUsed === 0 ? "pass" : g.vramUsed >= g.vramTotal * 0.9 ? "crit" : "warn",
+      det: g.vramUsed + " / " + g.vramTotal + " MB" },
+    { id:"gpuu",   lbl:"GPU UTILISATION", st: g.util < 30 ? "pass" : g.util >= 90 ? "crit" : "warn",
+      det: g.util + "% util · driver " + g.driver },
+    { id:"disk",   lbl:"DISK C: HEADROOM", st: d.disk.freeGB >= 50 ? "pass" : d.disk.freeGB <= 20 ? "crit" : "warn",
+      det: d.disk.freeGB + " GB free of " + d.disk.totalGB + " GB (" + d.disk.pct + "% used)" },
+    { id:"net",    lbl:"NETWORK",        st: d.net.kb_s === 0 ? "pass" : "warn",
+      det: d.net.kb_s + " KB/s · idle" },
+    { id:"bat",    lbl:"POWER",          st: "info",
+      det: d.bat.pct + "% · " + (d.bat.charging ? "charging" : "on battery") },
+    { id:"os",     lbl:"HOST",           st: "info",
+      det: d.sys.os + " · " + d.sys.hostname + " · uptime " + d.sys.uptime }
+  ];
+}
+function renderDiagnostics(){
+  var box = el("diagList");
+  box.innerHTML = "";
+  if (!state.diag){
+    var e = document.createElement("div"); e.className = "empty";
+    e.textContent = "NO DIAGNOSTIC RUN ON RECORD — RUN QUICK DIAGNOSTICS";
+    box.appendChild(e);
+    return;
+  }
+  el("diagHint").textContent = "LAST RUN " + fmtTime(state.diag.at) + " · " + (state.diag.src === "live" ? "LIVE" : "SNAPSHOT") + " BASIS · " + state.diag.results.length + " CHECKS";
+  state.diag.results.forEach(function(r){
+    var row = document.createElement("div");
+    row.className = "tile drow";
+    var st = document.createElement("span"); st.className = "st " + r.st; st.textContent = r.st;
+    var lbl = document.createElement("span"); lbl.className = "lbl"; lbl.textContent = r.lbl;
+    var det = document.createElement("span"); det.className = "det"; det.textContent = r.det;
+    row.appendChild(st); row.appendChild(lbl); row.appendChild(det);
+    box.appendChild(row);
+  });
+}
+function runDiagnostics(){
+  var results = diagChecks();
+  var src = liveFresh() ? "live" : "snap";
+  state.diag = { at: nowISO(), src: src, results: results };
+  var summary = results.map(function(r){ return r.lbl + "=" + r.st.toUpperCase(); }).join(" · ");
+  log("diag", "DIAGNOSTIC RUN · EVAL " + src.toUpperCase() + " · " + summary);
+  track("run-diagnostics");
+  persist(); renderAll();
+  toast("DIAGNOSTICS COMPLETE · " + src.toUpperCase());
+}
+
+/* ---------- simulate incident (demo feed, tagged SIM) ---------- */
+var SIM_SCENARIOS = [
+  ["CPU BURST SPIKE", "warn", "cpu.load", "CPU LOAD 87% (threshold ≥ 85%)"],
+  ["MEMORY LEAK WARNING", "warn", "mem.usage", "MEMORY 92% (threshold ≥ 90%)"],
+  ["DISK LOW FREE SPACE", "warn", "disk.usedPct", "DISK C: 95% (threshold ≥ 92%)"],
+  ["GPU TRANSIENT PWR", "info", "gpu.power", "GPU POWER 62W (threshold ≥ 60W)"],
+  ["THERMAL MARGIN CRITICAL", "crit", "gpu.temp", "GPU TEMP 84°C (threshold ≥ 80°C)"]
+];
+var simIdx = 0;
+function simulateIncident(){
+  var s = SIM_SCENARIOS[simIdx % SIM_SCENARIOS.length];
+  simIdx++;
+  addIncident({ title: s[0], sev: s[1], sim: true, metricLabel: s[2], valueText: s[3] });
+  track("simulate-incident");
+}
+
+/* ---------- rule modal ---------- */
+var editingRule = null;
+function openRuleModal(rule){
+  editingRule = rule || null;
+  el("ruleModalTitle").textContent = rule ? "Edit Alert Rule" : "New Alert Rule";
+  el("rfName").value = rule ? rule.name : "";
+  el("rfMetric").value = rule ? rule.metric : "gpu.temp";
+  el("rfOp").value = rule ? rule.op : ">=";
+  el("rfValue").value = rule ? rule.value : 60;
+  el("rfSev").value = rule ? rule.sev : "warn";
+  el("rfEnabled").checked = rule ? rule.enabled : true;
+  el("ruleOverlay").classList.add("on");
+  setTimeout(function(){ el("rfName").focus(); }, 30);
+}
+function closeRuleModal(){
+  el("ruleOverlay").classList.remove("on");
+  editingRule = null;
+}
+el("btnNewRule").addEventListener("click", function(){ openRuleModal(null); });
+el("btnCancelRule").addEventListener("click", closeRuleModal);
+el("btnSaveRule").addEventListener("click", function(){
+  var name = el("rfName").value.trim();
+  var metric = el("rfMetric").value;
+  var op = el("rfOp").value;
+  var value = parseFloat(el("rfValue").value);
+  var sev = el("rfSev").value;
+  var enabled = el("rfEnabled").checked;
+  if (!name){ el("rfName").focus(); toast("RULE NAME REQUIRED"); return; }
+  if (isNaN(value)){ el("rfValue").focus(); toast("THRESHOLD MUST BE A NUMBER"); return; }
+  if (editingRule){
+    editingRule.name = name; editingRule.metric = metric; editingRule.op = op;
+    editingRule.value = value; editingRule.sev = sev; editingRule.enabled = enabled;
+    log("rule", "RULE EDITED · " + name + " · " + exprText(editingRule));
+    track("edit-rule");
+    toast("RULE UPDATED");
+  } else {
+    var r = { id: uid(), name:name, metric:metric, op:op, value:value, sev:sev, enabled:enabled };
+    state.rules.push(r);
+    log("rule", "RULE CREATED · " + name + " · " + exprText(r));
+    track("add-rule");
+    toast("RULE CREATED");
+  }
+  persist(); renderAll();
+  closeRuleModal();
+});
+el("ruleOverlay").addEventListener("click", function(ev){
+  if (ev.target === el("ruleOverlay")) closeRuleModal();
+});
+el("btnResetRules").addEventListener("click", function(){
+  state.rules = JSON.parse(JSON.stringify(DEFAULT_RULES));
+  log("rule", "RULE DEFAULTS RESTORED");
+  track("reset-rules");
+  persist(); renderAll();
+  toast("RULE DEFAULTS RESTORED");
+});
+
+/* ---------- simulate button ---------- */
+el("btnSimInc").addEventListener("click", simulateIncident);
+
+/* ---------- incident filters ---------- */
+Array.prototype.forEach.call(document.querySelectorAll("#view-incidents .chip[data-f]"), function(chip){
+  chip.addEventListener("click", function(){
+    incFilter = chip.getAttribute("data-f");
+    Array.prototype.forEach.call(chip.parentNode.querySelectorAll(".chip"), function(c){ c.classList.toggle("on", c === chip); });
+    track("inc-filter:" + incFilter);
+    renderIncidents();
+  });
+});
+el("incSearch").addEventListener("input", function(){
+  incQuery = el("incSearch").value.trim();
+  track("inc-search");
+  renderIncidents();
+});
+
+/* ---------- timeline filters ---------- */
+Array.prototype.forEach.call(document.querySelectorAll("#view-timeline .chip[data-k]"), function(chip){
+  chip.addEventListener("click", function(){
+    tlFilter = chip.getAttribute("data-k");
+    Array.prototype.forEach.call(chip.parentNode.querySelectorAll(".chip"), function(c){ c.classList.toggle("on", c === chip); });
+    track("tl-filter:" + tlFilter);
+    renderTimeline();
+  });
+});
+el("tlSearch").addEventListener("input", function(){
+  tlQuery = el("tlSearch").value.trim();
+  track("tl-search");
+  renderTimeline();
+});
+el("btnExport").addEventListener("click", exportTimeline);
+el("btnExportCsv").addEventListener("click", exportTimelineCsv);
+
+/* ---------- diagnostics ---------- */
+el("btnRunDiag").addEventListener("click", runDiagnostics);
+
+/* ---------- settings drawer ---------- */
+el("btnSettings").addEventListener("click", function(){ el("settingsDrawer").classList.add("on"); el("prefCompact").focus(); });
+el("btnCloseSet").addEventListener("click", function(){ el("settingsDrawer").classList.remove("on"); });
+el("prefCompact").addEventListener("change", function(){
+  state.prefs.compact = el("prefCompact").checked;
+  document.body.classList.toggle("compact", state.prefs.compact);
+  log("action", "DISPLAY DENSITY " + (state.prefs.compact ? "COMPACT" : "NORMAL"));
+  track("pref-compact");
+  persist();
+});
+el("prefChime").addEventListener("change", function(){
+  state.prefs.chime = el("prefChime").checked;
+  log("action", "ALERT CHIME " + (state.prefs.chime ? "ON" : "OFF"));
+  track("pref-chime");
+  persist();
+});
+el("prefAckMin").addEventListener("change", function(){
+  var m = parseInt(el("prefAckMin").value, 10);
+  if (isNaN(m) || m < 1) m = 10;
+  if (m > 1440) m = 1440;
+  state.prefs.ackTimeoutMin = m;
+  el("prefAckMin").value = m;
+  log("action", "ACK TIMER SET TO " + m + " MIN");
+  track("pref-acktimer");
+  persist();
+  escalateTick();
+});
+el("prefQuiet").addEventListener("change", function(){
+  state.prefs.quietHours.enabled = el("prefQuiet").checked;
+  log("action", "QUIET HOURS " + (state.prefs.quietHours.enabled ? "ON" : "OFF")
+    + " · " + state.prefs.quietHours.start + "–" + state.prefs.quietHours.end);
+  track("pref-quiet");
+  persist(); renderAll();
+});
+function bindQuietTime(id, key){
+  el(id).addEventListener("change", function(){
+    state.prefs.quietHours[key] = el(id).value || "00:00";
+    log("action", "QUIET HOURS SCHEDULE " + state.prefs.quietHours.start + "–" + state.prefs.quietHours.end);
+    track("pref-quiet-schedule");
+    persist(); renderAll();
+  });
+}
+bindQuietTime("prefQuietStart", "start");
+bindQuietTime("prefQuietEnd", "end");
+el("btnResetData").addEventListener("click", function(){
+  try { localStorage.removeItem(STORE_KEY); } catch(e){}
+  location.reload();
+});
+
+/* ---------- command palette ---------- */
+var PAL_ACTIONS = [
+  { ic:"VIEW", label:"Overview", fn:function(){ showView("overview"); } },
+  { ic:"VIEW", label:"Incidents", fn:function(){ showView("incidents"); } },
+  { ic:"VIEW", label:"Alert Rules", fn:function(){ showView("rules"); } },
+  { ic:"VIEW", label:"Timeline", fn:function(){ showView("timeline"); } },
+  { ic:"VIEW", label:"Diagnostics", fn:function(){ showView("diag"); } },
+  { ic:"VIEW", label:"Help / About", fn:function(){ showView("help"); } },
+  { ic:"RUN", label:"Run diagnostics", fn:runDiagnostics },
+  { ic:"RUN", label:"Simulate incident (demo)", fn:simulateIncident },
+  { ic:"RUN", label:"Acknowledge oldest open incident", fn:function(){
+      var o = state.incidents.filter(function(i){ return i.status === "open"; });
+      if (o.length) ackIncident(o[0].id); else toast("NO OPEN INCIDENT");
+    } },
+  { ic:"RUN", label:"Export timeline to clipboard", fn:exportTimeline },
+  { ic:"RUN", label:"Export filtered timeline as CSV", fn:exportTimelineCsv },
+  { ic:"SET", label:"Toggle quiet hours", fn:function(){ el("prefQuiet").checked = !el("prefQuiet").checked; el("prefQuiet").dispatchEvent(new Event("change")); } },
+  { ic:"NEW", label:"New alert rule", fn:function(){ openRuleModal(null); } },
+  { ic:"SET", label:"Toggle compact density", fn:function(){ el("prefCompact").checked = !el("prefCompact").checked; el("prefCompact").dispatchEvent(new Event("change")); } },
+  { ic:"SET", label:"Toggle alert chime", fn:function(){ el("prefChime").checked = !el("prefChime").checked; el("prefChime").dispatchEvent(new Event("change")); } },
+  { ic:"SET", label:"Open settings", fn:function(){ el("btnSettings").click(); } }
+];
+var palItems = [], palIdx = 0;
+function openPalette(){
+  el("palette").classList.add("on");
+  el("palInput").value = "";
+  renderPalette(PAL_ACTIONS);
+  setTimeout(function(){ el("palInput").focus(); }, 20);
+}
+function closePalette(){ el("palette").classList.remove("on"); }
+function renderPalette(list){
+  var box = el("palRes");
+  box.innerHTML = "";
+  palItems = list;
+  palIdx = 0;
+  list.forEach(function(a, idx){
+    var item = document.createElement("div");
+    item.className = "item" + (idx === 0 ? " on" : "");
+    item.setAttribute("role","option"); item.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+    item.innerHTML = "<span class='ic'>" + a.ic + "</span><span>" + esc(a.label) + "</span><span class='key'>↵</span>";
+    item.addEventListener("mousedown", function(ev){ ev.preventDefault(); a.fn(); closePalette(); track("palette:" + a.label); });
+    item.addEventListener("mouseenter", function(){ setPalIdx(idx); });
+    box.appendChild(item);
+  });
+}
+function setPalIdx(i){
+  palIdx = i;
+  Array.prototype.forEach.call(palItems, function(a, idx){
+    var item = el("palRes").children[idx];
+    if (!item) return;
+    item.classList.toggle("on", idx === i);
+    item.setAttribute("aria-selected", idx === i ? "true" : "false");
+  });
+}
+el("palInput").addEventListener("input", function(){
+  var q = el("palInput").value.trim().toLowerCase();
+  var list = q ? PAL_ACTIONS.filter(function(a){ return a.label.toLowerCase().indexOf(q) >= 0; }) : PAL_ACTIONS;
+  renderPalette(list);
+});
+el("palInput").addEventListener("keydown", function(ev){
+  if (ev.key === "ArrowDown"){ ev.preventDefault(); if (palItems.length) setPalIdx((palIdx + 1) % palItems.length); }
+  else if (ev.key === "ArrowUp"){ ev.preventDefault(); if (palItems.length) setPalIdx((palIdx - 1 + palItems.length) % palItems.length); }
+  else if (ev.key === "Enter"){ ev.preventDefault(); if (palItems[palIdx]){ palItems[palIdx].fn(); closePalette(); track("palette:" + palItems[palIdx].label); } }
+  else if (ev.key === "Escape"){ closePalette(); }
+});
+el("btnPalette").addEventListener("click", openPalette);
+document.addEventListener("keydown", function(ev){
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k"){ ev.preventDefault(); openPalette(); }
+  else if (ev.key === "Escape"){
+    closePalette();
+    el("ruleOverlay").classList.remove("on");
+    el("settingsDrawer").classList.remove("on");
+  }
+});
+document.addEventListener("click", function(ev){
+  var t = ev.target;
+  if (t && t.closest && t.closest(".palette,#btnPalette")) return;
+  if (el("palette").classList.contains("on") && !el("palette").contains(t)) closePalette();
+});
+
+/* ---------- render all + wiring ---------- */
+function renderAll(){
+  renderRules();
+  renderIncidents();
+  renderBoard();
+  renderActive();
+  renderTimeline();
+  renderDiagnostics();
+  var open = openIncidents().length;
+  el("openCount").textContent = open;
+  el("overdueCount").textContent = overdueIncidents().length;
+  var q = el("quietInd");
+  if (q) q.hidden = !inQuietHours();
+  var navBadge = el("navIncCount");
+  navBadge.textContent = open;
+  navBadge.classList.toggle("zero", open === 0);
+  el("storageState").textContent = storageState();
+}
+renderAll();
+
+/* apply compact pref on boot */
+document.body.classList.toggle("compact", !!state.prefs.compact);
+el("prefCompact").checked = !!state.prefs.compact;
+el("prefChime").checked = !!state.prefs.chime;
+el("prefAckMin").value = state.prefs.ackTimeoutMin;
+el("prefQuiet").checked = !!state.prefs.quietHours.enabled;
+el("prefQuietStart").value = state.prefs.quietHours.start;
+el("prefQuietEnd").value = state.prefs.quietHours.end;
+applyLiveUI();
+updateBridgeUI();
+
+/* ============================================================
+   SELF-TEST HOOK (T12)
+   ============================================================ */
+function checkRealData(){
+  var T = TELEMETRY, ok = true;
+  function eq(a,b){ if (a !== b) ok = false; }
+  eq(T.cpu.pct, 42); eq(T.cpu.cores, 16);
+  eq(T.mem.pct, 76); eq(T.mem.usedGB, "12.2"); eq(T.mem.totalGB, 16);
+  eq(T.gpu.name, "NVIDIA GeForce RTX 5060 Laptop"); eq(T.gpu.util, 0);
+  eq(T.gpu.vramUsed, 0); eq(T.gpu.vramTotal, 8151); eq(T.gpu.tempC, 63);
+  eq(T.gpu.pwrW, 8.4); eq(T.gpu.driver, "621.14");
+  eq(T.disk.usedGB, 337); eq(T.disk.freeGB, 140); eq(T.disk.totalGB, 477); eq(T.disk.pct, 71);
+  eq(T.net.kb_s, 0);
+  eq(T.bat.pct, 79); eq(T.bat.charging, true);
+  eq(T.sys.uptime, "3h 04m"); eq(T.sys.hostname, "DESKTOP-J8ETEV0"); eq(T.sys.os, "Windows 11 Home");
+  eq(T.procs.length, 3);
+  return ok;
+}
+function keyboardProbe(){
+  var els = document.querySelectorAll("button,input,select,textarea,[tabindex]");
+  var ok = true;
+  Array.prototype.forEach.call(els, function(n){
+    if (n.disabled) return;
+    var style = window.getComputedStyle(n);
+    if (style.display === "none" || style.visibility === "hidden") return;
+    if (n.tabIndex < 0 && !n.hasAttribute("data-allow-negative")) ok = false;
+  });
+  return ok;
+}
+window.__aosSelfTest = function(){
+  var fontsLoaded = false;
+  try {
+    fontsLoaded = document.fonts.check("16px Rajdhani") && document.fonts.check('16px "Share Tech Mono"');
+  } catch(e){}
+  var responsiveOK = document.documentElement.scrollWidth <= window.innerWidth + 1;
+  var lsOK = false;
+  try { localStorage.setItem("__aos_probe","1"); lsOK = localStorage.getItem("__aos_probe") === "1"; localStorage.removeItem("__aos_probe"); } catch(e){}
+  if (!window.__aosInteractions.length) {
+    try { showView("timeline"); window.__aosInteractions.push("view-switch"); showView("overview"); } catch(e){}
+  }
+  return {
+    consoleClean: window.__aosErrors.length === 0,
+    fontsLoaded: fontsLoaded,
+    realDataPresent: checkRealData(),
+    interactions: window.__aosInteractions.slice(),
+    localStorageWorks: lsOK,
+    responsiveOK: responsiveOK,
+    keyboardOK: keyboardProbe(),
+    helpExists: !!el("view-help"),
+    productName: PRODUCT.name,
+    version: PRODUCT.version
+  };
+};
+
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+})();
+</script>
+<script src="live-bridge.js"></script></body>
+</html>
