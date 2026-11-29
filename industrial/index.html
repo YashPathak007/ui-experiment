@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="aOS CONTROL · INDUSTRIAL — technician diagnostics & ops console for node DESKTOP-J8ETEV0">
+<title>aOS CONTROL · INDUSTRIAL CONSOLE · REV 3.4.0</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+<div class="stage">
+
+  <!-- ============ HEADER ============ -->
+  <header class="hdr">
+    <a class="skiplink" href="#main">SKIP TO MAIN CONTENT</a>
+    <div class="brand">
+      <div class="a"><b>▮</b> aOS</div>
+      <div class="b">CONTROL <i>·</i> INDUSTRIAL</div>
+    </div>
+    <div class="node">
+      <div class="t">NODE ID</div>
+      <div class="v">DESKTOP-J8ETEV0</div>
+    </div>
+    <div class="leds" role="status" aria-label="system indicator lamps">
+      <span class="led"><i id="ledSys"></i>SYS <b id="sysTxt">ONLINE</b></span>
+      <span class="led"><i id="ledPwr"></i>PWR <b id="pwrTxt">CHG</b></span>
+      <span class="led"><i id="ledWarn"></i>WARN <b id="warnCnt">0</b></span>
+      <span class="led"><i id="ledAlrm"></i>ALRM <b id="alrmCnt">0</b></span>
+      <button id="btnAck" class="btn mini" type="button">ACK</button>
+    </div>
+    <div class="clockwrap">
+      <div class="clock"><span>LOCAL</span><b id="clock">--:--:--</b></div>
+      <div class="pollnote">LAST POLL <b id="lastPoll">--:--:--</b></div>
+    </div>
+    <button id="btnLive" class="btn live" type="button" aria-pressed="true">
+      <i></i><span id="liveTxt">LIVE</span>
+    </button>
+    <span id="srcChip" class="srcchip" role="status">SRC · SNAPSHOT</span>
+  </header>
+
+  <!-- ============ WORKSPACE NAV ============ -->
+  <nav class="nav" aria-label="Workspace">
+    <button class="navb is-on" type="button" data-view="overview"><b>01</b> OVERVIEW</button>
+    <button class="navb" type="button" data-view="diag"><b>02</b> DIAGNOSTICS <i id="diagBadge" class="badge" hidden></i></button>
+    <button class="navb" type="button" data-view="log"><b>03</b> EVENT LOG <i id="evBadge" class="badge"></i></button>
+    <button class="navb" type="button" data-view="config"><b>04</b> CONFIG</button>
+    <button class="navb" type="button" data-view="help"><b>05</b> HELP</button>
+    <span class="navmeta">KEYS <b>1–5</b></span>
+  </nav>
+
+  <!-- ============ SCAN TICKER ============ -->
+  <div class="ticker" aria-hidden="true">
+    <div class="track" id="tickerTrack"></div>
+  </div>
+
+  <!-- ============ MAIN ============ -->
+  <main id="main">
+
+    <!-- ------------- OVERVIEW ------------- -->
+    <section class="grid" data-view="overview" id="view-overview">
+
+      <section class="cell cpu" data-panel="cpu" aria-label="CPU load panel">
+        <div class="ph"><span class="tag">CPU LOAD</span><span class="src" data-src="snap">SNAP</span><span class="slant"></span><span class="unit">%</span></div>
+        <div class="disp flick" data-role="cpu-read">42<small>%</small><span class="sub" id="cpuSub">16 CORES · ~2.4 GHz</span></div>
+        <div class="segs" id="cores"></div>
+        <div class="ruler"><span>0</span><span class="ticks"></span><span>100</span></div>
+      </section>
+
+      <section class="cell ram" data-panel="ram" aria-label="Memory panel">
+        <div class="ph"><span class="tag">MEMORY</span><span class="src" data-src="snap">SNAP</span><span class="slant"></span><span class="unit">%</span></div>
+        <div class="gwrap">
+          <div class="ring">
+            <svg id="ramring" viewBox="0 0 120 120" aria-hidden="true"></svg>
+            <div class="read"><b data-role="mem-read">76</b><span>% USED</span></div>
+          </div>
+          <div>
+            <div class="disp sm" style="font-size:14px" id="memGB">12.2 <small style="font-size:9px">GB / 16.0 GB</small></div>
+            <div class="subnote">DDR · LOAD 76%</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cell hot gpu" data-panel="gpu" aria-label="GPU panel">
+        <div class="ph"><span class="tag">GPU · NVIDIA RTX 5060</span><span class="src" data-src="snap">SNAP</span><span class="slant"></span><span class="unit">VID</span></div>
+        <div class="g4">
+          <div class="m4"><div class="k">LOAD</div><div class="v"><b data-role="gpu-load">0</b><small> %</small></div><div class="meter"><i style="width:0%"></i></div></div>
+          <div class="m4"><div class="k">TEMP</div><div class="v"><b data-role="gpu-temp">63</b><small> °C</small></div><div class="meter"><i style="width:60%"></i><span class="n" style="left:60%"></span></div></div>
+          <div class="m4"><div class="k">POWER DRAW</div><div class="v"><b data-role="gpu-pwr">8.4</b><small> W</small></div><div class="meter"><i style="width:8%"></i></div></div>
+          <div class="m4"><div class="k">VRAM</div><div class="v"><b data-role="gpu-vram">0</b><small> / 8151 MB</small></div><div class="meter"><i style="width:0%"></i></div></div>
+        </div>
+        <div class="subrow">DRIVER <b data-role="gpu-drv">621.14</b> <span class="snptag" id="drvTag">SNP</span> · FAN <b>N/A</b></div>
+      </section>
+
+      <section class="cell stor" data-panel="stor" aria-label="Storage panel">
+        <div class="ph"><span class="tag">STORAGE C:</span><span class="src" data-src="snap">SNAP</span><span class="slant"></span><span class="unit">DISK</span></div>
+        <div class="disp" data-role="disk-used">337<small> GB USED</small><span class="sub" id="diskSub">140 GB FREE · 477 GB TOTAL</span></div>
+        <div class="meter big"><i style="width:70.7%"></i><i class="s" style="width:29.3%"></i></div>
+        <div class="ruler"><span>337G</span><span class="ticks"></span><span>477G</span></div>
+        <div class="stor2" aria-label="second drive">
+          <div class="s2letter" id="disk2Letter">D:</div>
+          <div class="s2body">
+            <div class="s2read"><b id="disk2Used">N/A</b> <small id="disk2Free"></small></div>
+            <div class="meter big"><i id="disk2Bar" style="width:0%"></i></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cell net" data-panel="net" aria-label="Network panel">
+        <div class="ph"><span class="tag">NETWORK</span><span class="src" data-src="snap">SNAP</span><span class="slant"></span><span class="unit">IF</span></div>
+        <div class="net">
+          <div class="dir"><div class="a" data-role="net-rx">0<small> KB/s</small></div><span class="l">▼ RX</span></div>
+          <div class="carrier" id="carrier"></div>
+          <div class="dir"><div class="a" data-role="net-tx">0<small> KB/s</small></div><span class="l">▲ TX</span></div>
+        </div>
+        <div class="subrow">CARRIER <b id="netCarrier">IDLE</b> · IFACES <b id="netIfList">—</b> <span class="snptag" id="netIfTag">SNP</span></div>
+      </section>
+
+      <section class="cell bat" data-panel="bat" aria-label="Battery panel">
+        <div class="ph"><span class="tag">BATTERY</span><span class="src" data-src="snap">SNAP</span><span class="slant"></span><span class="unit">PWR</span></div>
+        <div class="bat">
+          <div class="batseg" id="batseg"></div>
+          <div class="cap"></div>
+          <div>
+            <div class="disp sm" style="font-size:26px" data-role="batt-pct">79<small>%</small></div>
+            <div class="st"><i id="battChg"></i><span id="battSt">CHARGING</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cell upt" data-panel="upt" aria-label="Uptime panel">
+        <div class="ph"><span class="tag">UPTIME</span><span class="src" data-src="snap">SNAP</span><span class="slant"></span><span class="unit">T</span></div>
+        <div class="disp" style="font-size:30px" data-role="uptime">03<small>H</small> 04<small>M</small><span class="sub">ELAPSED · SINCE BOOT</span></div>
+        <div class="ruler"><span>03</span><span class="ticks"></span><span>04</span></div>
+      </section>
+
+      <section class="cell proc" data-panel="proc" aria-label="Process table">
+        <div class="ph"><span class="tag">PROCESSES <i>· TOP BY MEMORY</i></span><span class="src" data-src="snap">SNAP</span><span class="slant"></span><span class="unit">PS</span></div>
+        <table class="proc">
+          <thead>
+            <tr>
+              <th style="width:22px" scope="col">#</th>
+              <th scope="col"><button type="button" class="thbtn" id="thProcName">IMAGE</button></th>
+              <th scope="col" style="width:120px"><button type="button" class="thbtn" id="thProcMem" aria-sort="descending">MEMORY</button></th>
+              <th scope="col" style="width:130px">ALLOC</th>
+              <th scope="col" class="sharecol" style="width:70px;text-align:right">SHARE</th>
+            </tr>
+          </thead>
+          <tbody id="procBody"></tbody>
+        </table>
+      </section>
+
+      <section class="cell trend" data-panel="trend" aria-label="CPU and RAM trend strip">
+        <div class="ph"><span class="tag">TREND STRIP</span><span class="src" data-src="snap">SNAP</span><span class="slant"></span><span class="unit">SVG · 60</span></div>
+        <div class="trendwrap">
+          <div id="trendEmpty" class="trendempty" hidden>NO LIVE SAMPLES — SNAPSHOT MODE</div>
+          <svg id="trendSvg" viewBox="0 0 300 72" role="img" aria-label="CPU and RAM utilization trend, last 60 samples" preserveAspectRatio="none"></svg>
+          <div class="trendmeta">
+            <span class="tl c"><i></i>CPU</span>
+            <span class="tl r"><i></i>RAM</span>
+            <span class="ts" id="trendCount">SAMPLES 0/60</span>
+            <span class="ts" id="trendLast">LAST —</span>
+          </div>
+        </div>
+      </section>
+
+    </section>
+
+    <!-- ------------- DIAGNOSTICS ------------- -->
+    <section class="view" data-view="diag" id="view-diag" hidden>
+      <div class="viewhead">
+        <div><div class="vh1">DIAGNOSTIC SUITE</div>
+        <div class="vh2">CONTROLLED CHECKS · EVALUATED AGAINST ACQUIRED TELEMETRY · NO SENSOR INVENTED</div></div>
+        <div class="runbtnbox">
+          <button id="btnQuick" class="btn" type="button">▶ QUICK CHECK</button>
+          <button id="btnFull" class="btn" type="button">▶ FULL SCAN</button>
+          <button id="btnExport" class="btn" type="button" disabled>⭳ EXPORT REPORT</button>
+          <button id="btnCopy" class="btn" type="button" disabled>COPY</button>
+        </div>
+      </div>
+
+      <div id="runStatus" class="runstatus" hidden>
+        <div class="runlbl"><span id="runType">QUICK CHECK</span><span id="runPhase">RUNNING</span><span id="runSrc" class="snptag" hidden>SRC</span></div>
+        <div class="meter big"><i id="runBar" style="width:0%"></i></div>
+        <div class="rulertxt" id="runCount">0 / 4 CHECKS</div>
+      </div>
+
+      <div class="two">
+        <section class="cell" aria-label="check results">
+          <div class="ph"><span class="tag">CHECK MATRIX</span><span class="slant"></span><span class="unit">CHK</span></div>
+          <table class="chk" id="chkBody">
+            <thead><tr><th style="width:20px">#</th><th>CHECK</th><th style="width:80px">STATUS</th><th>READING / LIMIT</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+        <section class="cell" aria-label="run summary">
+          <div class="ph"><span class="tag">LAST RESULT</span><span class="slant"></span><span class="unit">SUM</span></div>
+          <div id="sumBlock" class="sum">
+            <div class="sumempty">NO RUN COMPLETED YET — EXECUTE A CHECK TO PRODUCE A REPORT.</div>
+          </div>
+          <div class="ph" style="margin-top:12px"><span class="tag">RUN HISTORY</span><span class="slant"></span></div>
+          <div id="histList" class="hist"><div class="sumempty">(EMPTY)</div></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ------------- EVENT LOG ------------- -->
+    <section class="view" data-view="log" id="view-log" hidden>
+      <div class="viewhead">
+        <div><div class="vh1">EVENT LOG</div>
+        <div class="vh2">SYSTEM + DIAGNOSTIC EVENTS · RING BUFFER 200</div></div>
+        <div class="runbtnbox">
+          <button id="btnLogExport" class="btn" type="button">⭳ EXPORT LOG</button>
+          <button id="btnLogCsv" class="btn" type="button">⭳ EXPORT CSV</button>
+          <button id="btnLogClear" class="btn" type="button">CLEAR</button>
+        </div>
+      </div>
+      <div class="logbar">
+        <div class="pills" role="group" aria-label="filter by severity">
+          <button class="pill is-on" type="button" data-sev="ALL">ALL <b id="cAll">0</b></button>
+          <button class="pill" type="button" data-sev="info">INFO <b id="cInfo">0</b></button>
+          <button class="pill" type="button" data-sev="warn">WARN <b id="cWarn">0</b></button>
+          <button class="pill" type="button" data-sev="alrm">ALRM <b id="cAlrm">0</b></button>
+        </div>
+        <label class="search">
+          <span class="sr">SEARCH EVENTS</span>
+          <input id="logSearch" type="search" placeholder="FILTER TEXT…" autocomplete="off">
+        </label>
+        <div class="logcount" id="logCount">0 EVENTS</div>
+      </div>
+      <section class="cell">
+        <table class="log" id="logBody">
+          <thead><tr><th style="width:86px" scope="col">TIME</th><th style="width:52px" scope="col">SEV</th><th style="width:110px" scope="col">SOURCE</th><th scope="col">MESSAGE</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </section>
+
+    <!-- ------------- CONFIG ------------- -->
+    <section class="view" data-view="config" id="view-config" hidden>
+      <div class="viewhead">
+        <div><div class="vh1">ALARM THRESHOLDS & PREFERENCES</div>
+        <div class="vh2">SETTINGS ARE PERSISTED LOCALLY · SURVIVE RELOAD</div></div>
+        <div class="runbtnbox">
+          <button id="btnDefaults" class="btn" type="button">RESET DEFAULTS</button>
+        </div>
+      </div>
+      <div class="two">
+        <section class="cell" aria-label="thresholds">
+          <div class="ph"><span class="tag">THRESHOLDS</span><span class="slant"></span><span class="unit">LIM</span></div>
+          <div class="presetbar">
+            <div class="ck"><b>ALARM PROFILES</b>SAVE / LOAD NAMED THRESHOLDS</div>
+            <div class="presetctl">
+              <input id="presetName" type="text" maxlength="24" placeholder="PROFILE NAME" aria-label="profile name">
+              <button id="btnPresetSave" class="btn mini" type="button">SAVE</button>
+              <select id="selPreset" class="select" aria-label="load alarm profile"><option value="">— LOAD PROFILE —</option></select>
+              <button id="btnPresetDel" class="btn mini" type="button">DELETE</button>
+            </div>
+            <div class="cv" id="presetActive">ACTIVE: —</div>
+          </div>
+          <div class="cfgrows" id="threshRows"></div>
+        </section>
+        <section class="cell" aria-label="preferences">
+          <div class="ph"><span class="tag">PREFERENCES</span><span class="slant"></span><span class="unit">CFG</span></div>
+          <div class="cfgrows" id="prefRows"></div>
+        </section>
+      </div>
+      <section class="cell" style="margin-top:8px" aria-label="local storage">
+        <div class="ph"><span class="tag">LOCAL DATA</span><span class="slant"></span><span class="unit">MEM</span></div>
+        <div class="storinfo">PERSISTED BLOB <b id="storBytes">0 B</b> · KEY <b>aos.ctl.v3</b></div>
+      </section>
+    </section>
+
+    <!-- ------------- HELP ------------- -->
+    <section class="view" data-view="help" id="view-help" hidden>
+      <div class="viewhead">
+        <div><div class="vh1">ABOUT · HELP</div>
+        <div class="vh2">WHAT WORKS · WHAT IS DEMO · WHAT IS PLANNED</div></div>
+      </div>
+      <div class="two">
+        <section class="cell">
+          <div class="ph"><span class="tag">WHAT WORKS</span><span class="slant"></span></div>
+          <div class="helptext">
+            <p><b>REAL TELEMETRY.</b> Every readout is sourced either from the local live bridge (<code>http://127.0.0.1:8730/api/live</code>, loopback only) or from the acquired frozen snapshot. Any value not provided by the live bridge is shown badged <b>SNAPSHOT</b>; unavailable signals show <b>N/A</b>. Nothing is invented.</p>
+            <p><b>LIVE BRIDGE.</b> When the bridge answers, Overview readouts update every poll and the header shows <b>SRC · LIVE</b>; if the bridge is unreachable the console falls back to badged SNAPSHOT values, so every displayed number is always labelled with its true source.</p>
+            <p><b>TREND STRIP.</b> SVG sparkline of the last 60 CPU and RAM samples, captured automatically from live polls (in snapshot mode the strip shows the snapshot baseline).</p>
+            <p><b>LIVE THRESHOLD WATCH.</b> When a live metric crosses its configured alarm limit (CPU / RAM / GPU temp / disk / battery), a THRESHOLD event is logged automatically and the WARN LED engages.</p>
+            <p><b>DIAGNOSTIC SUITE.</b> Quick Check (4 checks) and Full Scan (10 checks) evaluate the current source (live or snapshot) against your thresholds and produce a score + report (export .txt / copy). Runs write events to the log.</p>
+            <p><b>EVENT LOG.</b> Filter by severity, text search, clear, export .txt or CSV of the current filtered view. Ring buffer of 200 events.</p>
+            <p><b>THRESHOLDS & ALARM PROFILES.</b> CPU / RAM / GPU temp / disk / battery limits are live-editable and persisted. Named profiles can be saved, loaded and deleted — thresholds survive reload.</p>
+            <p><b>AUTO QUICK CHECK.</b> Optional toggle in CONFIG runs a Quick Check on every live poll and shows the latest result badge on the DIAGNOSTICS tab.</p>
+            <p><b>LIVE TOGGLE.</b> Pause/resume all polling, clock and sweep. Alarm LEDs reflect the last evaluation.</p>
+            <p><b>PROCESS TABLE.</b> Sort by name or memory; bars scale to the largest footprint of the current source.</p>
+            <p><b>PERSPECTIVE.</b> Five workspaces (1–5), panel selection, sound blips (WebAudio), reduced-motion override, export to .txt — all persisted.</p>
+          </div>
+        </section>
+        <section class="cell">
+          <div class="ph"><span class="tag">DEMO & HONESTY</span><span class="slant"></span></div>
+          <div class="helptext">
+            <p>This is a <b>self-contained product demo</b> running entirely from <code>file://</code>. The live bridge is optional: without it the console presents the frozen acquired telemetry, clearly badged <b>SNAPSHOT</b>. With it, readouts update live and the badge switches to <b>SRC · LIVE</b>; metrics the bridge does not report (e.g. GPU driver, network byte counters) are shown as <b>N/A</b> or remain snapshot-badged.</p>
+            <p>Progress bars, check timings and beeps are presentation of an evaluated run — they do not invent sensor values.</p>
+            <p>All preferences and alarm profiles live in <code>localStorage</code> on this machine only.</p>
+          </div>
+          <div class="ph" style="margin-top:12px"><span class="tag">ROADMAP</span><span class="slant"></span></div>
+          <div class="helptext">
+            <p>Planned: multi-node fleet view, charting, alert escalation + email, custom check scripts, live GPU driver acquisition.</p>
+          </div>
+          <div class="ph" style="margin-top:12px"><span class="tag">CONTROLS</span><span class="slant"></span></div>
+          <div class="helptext">
+            <p>Keys <b>1–5</b> switch workspace · <b>L</b> live toggle · <b>D</b> quick check · <b>E</b> focus log search · <b>H</b> help · <b>ESC</b> overview. All controls are keyboard-reachable with visible focus.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="ftr">
+    <div class="keys">
+      <span class="key">LOCK</span><span class="key">SLEEP</span>
+      <span class="key">RESTART</span><span class="key">SHUTDOWN</span>
+      <span class="key">ACK ALARMS</span>
+    </div>
+    <div class="meta">SYS-ONLINE <b>·</b> REV <b id="revMeta">3.4.0</b> <b>·</b> CONSOLE C <b>·</b> aOS INDUSTRIAL <b>·</b> NODE <b id="ftrHost">DESKTOP-J8ETEV0</b> <b>·</b> UP <b id="ftrUpt">03H04M</b></div>
+  </footer>
+
+</div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+<script src="live-bridge.js"></script></body>
+</html>
