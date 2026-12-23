@@ -1,0 +1,550 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UI Sections — 42 Functional Blocks</title>
+<style>
+:root{--acc:#2dd4bf;--bg:#050807;--panel:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);--txt:#eef6f3;--mut:#93a69f;--rad:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 500px at 85% -5%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 60%),var(--bg);color:var(--txt);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;padding:22px 16px;border-right:1px solid var(--line);background:rgba(5,10,9,.82);backdrop-filter:blur(16px);z-index:30}
+.logo{font-weight:800;letter-spacing:-.02em;font-size:19px}.logo i{color:var(--acc);font-style:normal}
+.sub{color:var(--mut);font-size:12.5px;margin:4px 0 16px}
+.search{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel)}
+.count{font-size:12px;color:var(--mut);margin:10px 2px}.count b{color:var(--acc)}
+nav{display:grid;gap:2px}nav a{padding:6px 9px;border-radius:8px;text-decoration:none;color:var(--mut);font-size:13px;display:flex;gap:8px}nav a:hover,nav a.on{background:var(--panel);color:var(--txt)}nav a span{color:var(--acc);font-size:11px;min-width:20px}
+main{padding:34px clamp(16px,4vw,52px) 80px;min-width:0;max-width:1120px;width:100%;margin:auto}
+.top h1{font-size:clamp(32px,5vw,54px);line-height:1.02;letter-spacing:-.04em;margin:8px 0}.top p{color:var(--mut);max-width:640px}
+.eyebrow{color:var(--acc);text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:700}
+section{scroll-margin-top:22px;margin:44px 0}
+.shead{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}.shead .n{color:var(--acc);font:700 12px ui-monospace,monospace;border:1px solid var(--line);padding:3px 8px;border-radius:99px}.shead h2{font-size:21px;margin:0;letter-spacing:-.02em}.shead p{color:var(--mut);margin:0;font-size:13px}
+.demo{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.018));border-radius:var(--rad);padding:clamp(18px,3vw,34px);overflow:hidden;position:relative}
+.btn{background:var(--acc);color:#03211c;border:0;padding:10px 18px;border-radius:11px;font-weight:700;transition:.18s}.btn:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}.btn.soft{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.btn.sm{padding:7px 12px;font-size:13px}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.mut{color:var(--mut)}.small{font-size:13px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:18px}.card h3{margin:6px 0}.card p{color:var(--mut);margin:0;font-size:13.5px}
+input[type=text],input[type=email],input[type=password],input[type=search],select,textarea{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.28)}
+label{font-size:13px;color:var(--mut);display:grid;gap:6px}.err{color:#fda4af;font-size:12.5px;min-height:16px}.ok{color:var(--acc)}
+.hero{text-align:center;padding:28px 10px}.hero h3{font-size:clamp(30px,5vw,50px);line-height:1.04;letter-spacing:-.04em;margin:12px 0}.hero p{color:var(--mut);max-width:540px;margin:0 auto 20px}
+.pill{display:inline-block;padding:5px 11px;border:1px solid var(--line);border-radius:99px;font-size:12px;color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:26px;align-items:center}.split h3{font-size:clamp(26px,4vw,40px);line-height:1.08;letter-spacing:-.03em;margin:10px 0}
+.art{min-height:230px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(220px 160px at 70% 20%,color-mix(in srgb,var(--acc) 45%,transparent),transparent),linear-gradient(145deg,#0d1a17,#07100e);display:grid;place-items:center;font-size:52px}
+canvas#bgc{position:absolute;inset:0;width:100%;height:100%}.over{position:relative;z-index:2}
+.marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}.track{display:flex;gap:14px;width:max-content;animation:mq 22s linear infinite}.marquee:hover .track{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}.logoitem{padding:14px 24px;border:1px solid var(--line);border-radius:12px;color:var(--mut);font-weight:800;letter-spacing:.06em;white-space:nowrap;background:var(--panel)}
+.stat b{font-size:38px;letter-spacing:-.03em;display:block}.stat span{color:var(--mut);font-size:13px}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.bento .card{min-height:118px;text-align:left;width:100%}.bento .wide{grid-column:span 2}.bento .tall{grid-row:span 2}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}.tab{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--mut)}.tab.on{background:var(--acc);color:#03211c;font-weight:700;border-color:transparent}
+.switch{position:relative;width:52px;height:29px;flex:none}.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}.switch i{position:absolute;inset:0;background:#26332f;border-radius:99px;transition:.2s}.switch i:after{content:"";position:absolute;width:23px;height:23px;border-radius:50%;background:#dbe7e2;top:3px;left:3px;transition:.2s}.switch input:checked+i{background:var(--acc)}.switch input:checked+i:after{left:26px;background:#03211c}
+.price{font-size:40px;font-weight:800;letter-spacing:-.03em}.plan.pop{border-color:color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent)}
+ul.tick{list-style:none;padding:0;margin:14px 0;color:var(--mut);font-size:13.5px;display:grid;gap:7px}ul.tick li:before{content:"✓ ";color:var(--acc);font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}.twrap{overflow:auto}th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);cursor:pointer;user-select:none}td.hl,th.hl{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.quote{font-size:clamp(19px,3vw,26px);line-height:1.4;letter-spacing:-.01em;min-height:110px}.dots{display:flex;gap:7px}.dot{width:9px;height:9px;border-radius:99px;border:0;background:#33413c;padding:0}.dot.on{background:var(--acc);width:26px}
+.faq{border:1px solid var(--line);border-radius:12px;margin-bottom:9px;background:var(--panel)}.faq button{width:100%;background:none;border:0;text-align:left;padding:15px 17px;font-weight:650;display:flex;justify-content:space-between;gap:12px}.faq .a{display:none;padding:0 17px 16px;color:var(--mut)}.faq.open .a{display:block}.faq.open .chev{transform:rotate(45deg)}.chev{color:var(--acc);transition:.2s}
+.tile{height:130px;border-radius:13px;border:1px solid var(--line);cursor:pointer;display:grid;place-items:end start;padding:12px;font-weight:700;text-align:left;width:100%}
+.drag{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;cursor:grab;scrollbar-width:thin}.drag:active{cursor:grabbing}.drag .card{min-width:min(260px,82%);scroll-snap-align:start;user-select:none}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);z-index:80;display:none;place-items:center;padding:18px}.overlay.open{display:grid}
+.modalbox{width:min(480px,100%);background:#0a1210;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:120;display:grid;gap:9px;max-width:min(340px,calc(100vw - 32px))}
+.toast{background:#0c1714;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);padding:13px 16px;border-radius:13px;box-shadow:0 16px 40px rgba(0,0,0,.5);animation:in .25s}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.bar{height:10px;background:#1c2925;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 55%,#fff),var(--acc));border-radius:99px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.tl{border-left:2px solid var(--line);margin-left:8px;padding-left:24px;display:grid;gap:18px}.tl>div{position:relative}.tl>div:before{content:"";position:absolute;left:-31px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--acc)}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#03211c;background:linear-gradient(135deg,var(--acc),#a7f3d0);flex:none}
+.stack{display:flex}.stack .avatar{margin-left:-13px;border:3px solid #0a1210;position:relative;cursor:pointer}.stack .avatar:first-child{margin:0}
+.stack .avatar:hover:after,.stack .avatar:focus:after{content:attr(data-tip);position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);background:#e8f5f0;color:#0a1713;padding:5px 10px;border-radius:8px;font-size:12px;white-space:nowrap;z-index:5}
+.crumb{display:flex;gap:8px;flex-wrap:wrap;color:var(--mut);font-size:13px}.crumb button{background:none;border:0;color:var(--mut);padding:0}.crumb button:hover{color:var(--acc)}
+.steps{display:flex;gap:8px;margin:18px 0}.steps i{flex:1;height:6px;border-radius:99px;background:#22312c}.steps i.on{background:var(--acc)}
+.alert{display:flex;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:13px;border:1px solid var(--line);margin-bottom:10px;background:var(--panel)}.alert button{background:none;border:0;color:var(--mut);font-size:17px}
+.skel{border-radius:10px;background:linear-gradient(100deg,#16211d 40%,#22332d 50%,#16211d 60%);background-size:200% 100%;animation:sk 1.2s infinite}@keyframes sk{to{background-position:-200% 0}}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.swatch{width:46px;height:46px;border-radius:13px;border:2px solid transparent;cursor:pointer}.swatch.on{border-color:#fff;transform:scale(1.08)}
+.countdown{display:flex;gap:12px;flex-wrap:wrap}.countdown div{text-align:center;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px 18px;min-width:78px}.countdown b{font-size:34px;display:block;font-variant-numeric:tabular-nums}.countdown span{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+.pager{display:flex;gap:7px;flex-wrap:wrap}.pager button{min-width:38px;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}.pager button.on{background:var(--acc);color:#03211c;font-weight:800}
+.cmdbox{width:min(560px,100%);background:#0a1210;border:1px solid var(--line);border-radius:16px;overflow:hidden}.cmdbox input{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:17px;background:transparent}.cmditem{width:100%;text-align:left;background:none;border:0;padding:12px 17px;display:flex;justify-content:space-between}.cmditem.sel{background:color-mix(in srgb,var(--acc) 13%,transparent)}
+kbd{border:1px solid var(--line);border-bottom-width:2px;padding:1px 7px;border-radius:6px;font-size:12px;color:var(--mut)}
+.navdemo{height:280px;overflow:auto;border:1px solid var(--line);border-radius:14px;position:relative;background:rgba(0,0,0,.25)}
+.fakenav{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:20px 18px;background:rgba(10,18,16,.92);border-bottom:1px solid var(--line);transition:.25s}.fakenav.shrunk{padding:8px 18px;background:color-mix(in srgb,var(--acc) 14%,#0a1210)}
+.mega{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:22px}.mega h4{margin:0 0 10px}.mega a{display:block;color:var(--mut);text-decoration:none;padding:4px 0;font-size:13.5px}.mega a:hover{color:var(--acc)}
+.hidden{display:none!important}
+@media(max-width:820px){.layout{grid-template-columns:1fr}aside{position:sticky;height:auto;max-height:46vh;border-right:0;border-bottom:1px solid var(--line);padding:14px 16px}nav{display:flex;overflow-x:auto;padding-bottom:6px}nav a{white-space:nowrap}main{padding-top:22px}.bento{grid-template-columns:1fr 1fr}.bento .wide{grid-column:span 2}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style></head><body>
+<div class="layout">
+<aside>
+ <div class="logo">UI Sections<i>.</i></div><p class="sub">42 functional blocks · original code · press <kbd>Ctrl/⌘ K</kbd></p>
+ <input class="search" id="navSearch" type="search" placeholder="Filter sections by name…" aria-label="Filter sections">
+ <p class="count">Showing <b id="visCount">42</b> / 42 sections</p>
+ <nav id="nav"></nav>
+</aside>
+<main>
+ <div class="top"><span class="eyebrow">Component gallery</span><h1>Every section.<br>Every control works.</h1>
+ <p>Near-black, thin glass, one teal accent. Filter from the index, jump by anchor, or open the command palette. Nothing here is a screenshot — tap it all.</p>
+ <div class="row"><button class="btn" onclick="openCmd()">⌘ Command palette</button><a class="btn ghost" style="text-decoration:none" href="#s42">Jump to #42 ↓</a></div></div>
+ <div id="sections"></div>
+ <p class="mut small" id="noMatch" style="display:none">No sections match that filter. <button class="btn sm soft" onclick="clearFilter()">Clear filter</button></p>
+</main></div>
+
+<div class="overlay" id="modalOv" role="dialog" aria-modal="true"><div class="modalbox">
+ <div class="row" style="justify-content:space-between"><h3 style="margin:0">A working modal</h3><button class="btn ghost sm" onclick="closeOv('modalOv')">✕</button></div>
+ <p class="mut">Close with ✕, the backdrop, or Esc. Focus starts here:</p>
+ <label>Your name<input type="text" id="modalName" placeholder="Yash"></label>
+ <div class="row" style="margin-top:16px"><button class="btn" onclick="toast('Hello, '+(document.getElementById('modalName').value||'friend')+' 👋');closeOv('modalOv')">Say hello</button><button class="btn ghost" onclick="closeOv('modalOv')">Cancel</button></div>
+</div></div>
+
+<div class="overlay" id="lightOv"><div class="modalbox" style="width:min(640px,100%)">
+ <div id="lightArt" class="art" style="min-height:300px"></div>
+ <div class="row" style="justify-content:space-between;margin-top:14px"><b id="lightCap"></b><div class="row"><button class="btn ghost sm" onclick="stepLight(-1)">← Prev</button><button class="btn ghost sm" onclick="stepLight(1)">Next →</button><button class="btn sm" onclick="closeOv('lightOv')">Close</button></div></div>
+</div></div>
+
+<div class="overlay" id="cmdOv"><div class="cmdbox">
+ <input id="cmdInput" type="text" placeholder="Jump to a section… (↑↓ + Enter)" aria-label="Command palette">
+ <div id="cmdList" style="max-height:340px;overflow:auto"></div>
+</div></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toasts').append(t);setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),300)},3200)}
+function closeOv(id){$('#'+id).classList.remove('open')}
+$$('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')}));
+document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openCmd()}
+ if(e.key==='Escape')$$('.overlay').forEach(o=>o.classList.remove('open'));
+ if($('#cmdOv').classList.contains('open'))cmdKeys(e);
+ if($('#lightOv').classList.contains('open')){if(e.key==='ArrowRight')stepLight(1);if(e.key==='ArrowLeft')stepLight(-1)}
+});
+
+/* ---------- section definitions ---------- */
+const S=[];
+const sec=(name,desc,html)=>S.push({name,desc,html});
+
+sec('Hero — Centred','Headline, subcopy, dual CTA',`<div class="hero"><span class="pill">● New · v2 is live</span><h3>Build the thing<br>people remember.</h3><p>One clear promise, one primary action, zero clutter. That is the whole job of a hero.</p><div class="row" style="justify-content:center"><button class="btn" onclick="toast('Primary CTA clicked — journey started')">Start free →</button><button class="btn ghost" onclick="document.getElementById('s6').scrollIntoView({behavior:'smooth'})">See examples</button></div><p class="small mut" style="margin-top:14px">No card required · Cancel anytime</p></div>`);
+
+sec('Hero — Split','Copy left, visual right',`<div class="split"><div><span class="eyebrow">Split hero</span><h3>Your work,<br>on one calm surface.</h3><p class="mut">Text carries the promise; the visual proves it. Stacks cleanly on a phone.</p><div class="row"><button class="btn" onclick="toast('Split hero CTA clicked')">Get started</button><button class="btn soft" id="splitBtn" onclick="this.textContent='▶ Playing…';toast('Demo would play here');setTimeout(()=>this.textContent='▶ Watch demo',1800)">▶ Watch demo</button></div></div><div class="art" aria-hidden="true">◈</div></div>`);
+
+sec('Hero — Canvas Background','Animated canvas, pause control',`<canvas id="bgc"></canvas><div class="hero over"><span class="pill">Live canvas</span><h3>Motion, but make it quiet.</h3><p>Drifting particles behind the message — pausable, because motion should be a choice.</p><button class="btn" id="bgToggle">⏸ Pause motion</button></div>`);
+
+sec('Logo Marquee','Infinite scroll, pauses on hover',`<p class="small mut" style="margin-top:0">Trusted by teams at — hover to pause</p><div class="marquee"><div class="track" id="mqTrack"></div></div>`);
+
+sec('Stats — Count Up','Animates into view, replayable',`<div class="grid g4" id="stats"></div><button class="btn ghost sm" style="margin-top:16px" onclick="runStats()">↻ Replay count-up</button>`);
+
+sec('Bento Grid','Mixed-size feature tiles',`<div class="bento" id="bento"></div>`);
+
+sec('Features — Tabs','Tabbed feature showcase',`<div class="tabs" data-tabs="feat"></div><div id="featPanel"></div>`);
+
+sec('Pricing — Toggle','Monthly / yearly prices actually change',`<div class="row" style="justify-content:center;margin-bottom:20px"><span>Monthly</span><label class="switch"><input type="checkbox" id="billToggle" aria-label="Yearly billing"><i></i></label><span>Yearly <span class="pill">save 20%</span></span></div><div class="grid g3" id="plans"></div>`);
+
+sec('Pricing — Compare Table','Click a plan column to highlight it',`<div class="twrap"><table id="compare"><thead><tr><th>Feature</th><th data-col="1">Starter</th><th data-col="2">Pro</th><th data-col="3">Studio</th></tr></thead><tbody></tbody></table></div><p class="small mut">Tip: click Starter / Pro / Studio headers.</p>`);
+
+sec('Testimonial Carousel','Prev / next / dots / auto-advance',`<div class="quote" id="tQuote"></div><p class="mut" id="tAuthor"></p><div class="row" style="justify-content:space-between"><div class="dots" id="tDots"></div><div class="row"><button class="btn ghost sm" onclick="stepT(-1)">←</button><button class="btn ghost sm" onclick="stepT(1)">→</button></div></div>`);
+
+sec('Testimonial Wall','Masonry-style wall with likes',`<div class="grid g3" id="wall"></div>`);
+
+sec('FAQ Accordion','One open at a time',`<div id="faq"></div>`);
+
+sec('Gallery + Lightbox','Click a tile; arrows navigate',`<div class="grid g4" id="gallery"></div>`);
+
+sec('Carousel — Drag','Drag or scroll sideways',`<div class="drag" id="dragRow"></div><p class="small mut">← drag →</p>`);
+
+sec('Tabs','Classic tab interface',`<div class="tabs" data-tabs="plain"></div><div class="card" id="plainPanel"></div>`);
+
+sec('Modal','Backdrop, Esc and focus handling',`<p class="mut" style="margin-top:0">A dialog that behaves: backdrop click and Esc both close it.</p><button class="btn" onclick="$('#modalOv').classList.add('open');setTimeout(()=>$('#modalName').focus(),50)">Open modal</button>`);
+
+sec('Toast Demo','Four flavours of feedback',`<div class="row"><button class="btn" onclick="toast('✓ Saved successfully')">Success</button><button class="btn ghost" onclick="toast('ℹ Heads up: something changed')">Info</button><button class="btn soft" onclick="toast('⚠ Careful — check that again')">Warning</button><button class="btn ghost" onclick="toast('✕ Something failed. Try again.')">Error</button></div>`);
+
+sec('Buttons — Variants','States, sizes, loading',`<div class="row"><button class="btn" onclick="toast('Primary')">Primary</button><button class="btn ghost" onclick="toast('Ghost')">Ghost</button><button class="btn soft" onclick="toast('Soft')">Soft</button><button class="btn sm" onclick="toast('Small')">Small</button><button class="btn" disabled>Disabled</button><button class="btn ghost" id="loadBtn" onclick="loadDemo(this)">Load something</button></div>`);
+
+sec('Form — Sign Up','Validation + success state',`<form id="signup" class="grid g2" novalidate>
+<label>Name<input type="text" name="name" placeholder="Your name"></label>
+<label>Email<input type="email" name="email" placeholder="you@example.com"></label>
+<label>Password<input type="password" name="pass" placeholder="8+ characters"></label>
+<label>Plan<select name="plan"><option>Starter</option><option>Pro</option><option>Studio</option></select></label>
+<div><div class="err" id="suErr"></div><button class="btn" type="submit">Create account</button></div></form><div id="suDone"></div>`);
+
+sec('Form — Contact','Character counter + validation',`<form id="contact" class="grid" novalidate><div class="grid g2"><label>Name<input type="text" name="name"></label><label>Email<input type="email" name="email"></label></div>
+<label>Message<textarea name="msg" rows="4" maxlength="280" id="cMsg" placeholder="Say it plainly…"></textarea></label>
+<div class="row" style="justify-content:space-between"><span class="small mut"><span id="cCount">0</span>/280</span><button class="btn">Send message</button></div><div class="err" id="cErr"></div></form>`);
+
+sec('Newsletter','Inline subscribe with feedback',`<div class="split"><div><h3 style="font-size:26px">One useful email,<br>every Sunday.</h3><p class="mut">No spam. Unsubscribe in one click, forever.</p></div>
+<form id="news" novalidate><div class="row" style="flex-wrap:nowrap"><input type="email" name="email" placeholder="you@example.com" style="flex:1;min-width:0"><button class="btn">Subscribe</button></div><div class="err" id="nErr"></div><p class="small mut" id="nCount">12,408 readers already in</p></form></div>`);
+
+sec('Search + Filter List','Live search over a list',`<input type="search" id="listSearch" placeholder="Search tools… (try “design”)"><p class="small mut"><span id="listCount"></span></p><div class="grid g3" id="listGrid"></div>`);
+
+sec('Sortable Table','Click headers to sort',`<div class="twrap"><table id="sortTable"><thead><tr><th data-k="name">Project ↕</th><th data-k="stars">Stars ↕</th><th data-k="year">Year ↕</th><th data-k="lang">Language ↕</th></tr></thead><tbody></tbody></table></div>`);
+
+sec('Pagination','Paged content, real page state',`<div class="grid g3" id="pageGrid"></div><div class="pager" id="pager" style="margin-top:16px"></div>`);
+
+sec('Progress Bars','Animated, adjustable',`<div class="grid" id="bars"></div><div class="row" style="margin-top:16px"><button class="btn sm" onclick="bumpBars(10)">+10% all</button><button class="btn ghost sm" onclick="bumpBars(-10)">−10%</button><button class="btn ghost sm" onclick="runBars()">↻ Replay</button></div>`);
+
+sec('Timeline','Click a milestone for detail',`<div class="tl" id="timeline"></div><div class="card" id="tlDetail" style="margin-top:16px"></div>`);
+
+sec('Team Cards','Follow toggles',`<div class="grid g4" id="team"></div>`);
+
+sec('Blog Cards','Category filter + bookmarks',`<div class="tabs" id="blogTabs"></div><div class="grid g3" id="blogGrid"></div>`);
+
+sec('Product Card + Cart','Quantity, add-to-cart counter',`<div class="row" style="justify-content:space-between;margin-bottom:14px"><b>Store</b><span class="pill">🛒 Cart · <span id="cartCount">0</span> items · ₹<span id="cartTotal">0</span></span></div><div class="grid g3" id="products"></div>`);
+
+sec('Countdown Timer','Live ticking, pause / reset',`<p class="mut" style="margin-top:0">Launch in —</p><div class="countdown" id="cd"></div><div class="row" style="margin-top:16px"><button class="btn ghost sm" id="cdPause">⏸ Pause</button><button class="btn ghost sm" onclick="resetCd()">↻ Reset to 2 days</button></div>`);
+
+sec('Toggle Switches / Settings','Settings that summarise themselves',`<div class="grid" id="settings"></div><p class="small" id="setSummary" style="margin-top:14px"></p>`);
+
+sec('Range Sliders','Live values drive a preview',`<div class="grid g2"><div class="grid">
+<label>Size <span><b id="rSizeV">120</b>px</span><input type="range" id="rSize" min="60" max="200" value="120"></label>
+<label>Corner radius <span><b id="rRadV">18</b>px</span><input type="range" id="rRad" min="0" max="60" value="18"></label>
+<label>Opacity <span><b id="rOpV">100</b>%</span><input type="range" id="rOp" min="20" max="100" value="100"></label></div>
+<div style="display:grid;place-items:center;min-height:200px"><div id="rPreview" style="background:linear-gradient(135deg,var(--acc),#0f766e);display:grid;place-items:center;color:#03211c;font-weight:800">Preview</div></div></div>`);
+
+sec('Color Picker','Swatches re-theme the whole page',`<p class="mut" style="margin-top:0">Pick an accent — every section on this page follows.</p><div class="row" id="swatches"></div><div class="row" style="margin-top:16px"><label style="display:flex;align-items:center;gap:10px">Custom <input type="color" id="customColor" value="#2dd4bf" style="width:52px;height:38px;padding:2px;background:none;border:1px solid var(--line);border-radius:10px"></label><span class="pill" id="accHex">#2dd4bf</span><button class="btn ghost sm" onclick="setAccent('#2dd4bf')">Reset to teal</button></div>`);
+
+sec('Avatar Stack + Tooltip','Hover / focus / tap an avatar',`<div class="row"><div class="stack" id="stack"></div><span class="mut small" id="stackNote">5 people are viewing this page</span></div><button class="btn soft sm" style="margin-top:16px" onclick="toast('Invite link copied (demo)')">＋ Invite someone</button>`);
+
+sec('Breadcrumb + Stepper','Wizard with back / next',`<div class="crumb" id="crumb"></div><div class="steps" id="stepBar"></div><div class="card" id="stepPanel"></div><div class="row" style="margin-top:14px"><button class="btn ghost sm" id="stepBack">← Back</button><button class="btn sm" id="stepNext">Next →</button></div>`);
+
+sec('Alert Banners','Dismissible, restorable',`<div id="alerts"></div><button class="btn ghost sm" onclick="renderAlerts()">↻ Restore alerts</button>`);
+
+sec('Skeleton Loader','Toggle between loading and loaded',`<div class="row" style="margin-bottom:16px"><button class="btn sm" onclick="skeleton(true)">Show skeleton</button><button class="btn ghost sm" onclick="skeleton(false)">Load content</button></div><div id="skelBox"></div>`);
+
+sec('Empty State','Nothing here — yet',`<div id="emptyBox" style="text-align:center;padding:26px 10px"><div style="font-size:44px">◌</div><h3>Nothing here yet</h3><p class="mut">Your saved items will live in this space.</p><button class="btn" onclick="fillEmpty()">Add your first item</button></div>`);
+
+sec('Error — 404 Block','Lost, but helpfully',`<div style="text-align:center;padding:20px 10px"><div style="font-size:76px;font-weight:800;letter-spacing:-.05em;color:var(--acc);line-height:1">404</div><h3>This page wandered off.</h3><p class="mut">Try searching the gallery, or head back to the top.</p><div class="row" style="justify-content:center"><button class="btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">← Back to top</button><button class="btn ghost" onclick="openCmd()">Search sections</button></div></div>`);
+
+sec('Footer — Mega','Link columns + mini newsletter',`<div class="mega" id="mega"></div><hr style="border:0;border-top:1px solid var(--line);margin:24px 0 14px"><div class="row" style="justify-content:space-between"><span class="mut small">© 2026 UI Sections. Original code, no assets.</span><button class="btn ghost sm" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Top</button></div>`);
+
+sec('Navbar Variants','Sticky shrink demo — scroll the box',`<div class="row" style="margin-bottom:12px"><button class="btn sm" onclick="navVariant('glass')">Glass</button><button class="btn ghost sm" onclick="navVariant('solid')">Solid</button><span class="mut small">Then scroll inside ↓ — the bar shrinks</span></div>
+<div class="navdemo" id="navDemo"><div class="fakenav" id="fakeNav"><b>Brand<i style="color:var(--acc);font-style:normal">.</i></b><span class="row small"><a href="#s41" onclick="toast('Nav: Product')">Product</a><a href="#s41" onclick="toast('Nav: Pricing')">Pricing</a><button class="btn sm" onclick="toast('Nav CTA clicked')">Start</button></span></div>
+<div style="padding:20px" class="mut">${'<p>Scroll… the sticky bar above compacts once you move, then expands again at the top. Small detail, big feel.</p>'.repeat(6)}</div></div>`);
+
+sec('Command Palette','Ctrl/⌘ K · filter · Enter to jump',`<p class="mut" style="margin-top:0">The fastest way around this page. Filter by name, arrow through results, Enter jumps and confirms with a toast.</p><button class="btn" onclick="openCmd()">⌘ Open command palette</button> <span class="mut small">or press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere</span>`);
+
+/* ---------- render shell ---------- */
+$('#sections').innerHTML=S.map((s,i)=>`<section id="s${i+1}" data-name="${s.name.toLowerCase()}"><div class="shead"><span class="n">${String(i+1).padStart(2,'0')}</span><h2>${s.name}</h2><p>${s.desc}</p></div><div class="demo">${s.html}</div></section>`).join('');
+$('#nav').innerHTML=S.map((s,i)=>`<a href="#s${i+1}" data-name="${s.name.toLowerCase()}"><span>${String(i+1).padStart(2,'0')}</span>${s.name}</a>`).join('');
+function clearFilter(){$('#navSearch').value='';filterSections('')}
+function filterSections(q){let vis=0;$$('#sections section').forEach(el=>{const hit=el.dataset.name.includes(q);el.classList.toggle('hidden',!hit);if(hit)vis++});
+ $$('#nav a').forEach(a=>a.classList.toggle('hidden',!a.dataset.name.includes(q)));
+ $('#visCount').textContent=vis;$('#noMatch').style.display=vis?'none':'block'}
+$('#navSearch').addEventListener('input',e=>filterSections(e.target.value.trim().toLowerCase()));
+/* active nav highlight */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-40% 0px -55% 0px'});
+$$('#sections section').forEach(s=>io.observe(s));
+
+/* 3 canvas */
+(()=>{const c=$('#bgc'),x=c.getContext('2d');let run=true,pts=[];
+ const size=()=>{c.width=c.offsetWidth;c.height=c.offsetHeight};size();addEventListener('resize',size);
+ for(let i=0;i<70;i++)pts.push({x:Math.random(),y:Math.random(),r:Math.random()*2+.6,v:Math.random()*.0007+.0002});
+ (function draw(){if(run){x.clearRect(0,0,c.width,c.height);const acc=getComputedStyle(document.documentElement).getPropertyValue('--acc');
+  pts.forEach(p=>{p.y-=p.v;if(p.y<0)p.y=1;x.beginPath();x.arc(p.x*c.width,p.y*c.height,p.r,0,7);x.fillStyle=acc;x.globalAlpha=.55;x.fill()});x.globalAlpha=1}
+  requestAnimationFrame(draw)})();
+ $('#bgToggle').onclick=e=>{run=!run;e.target.textContent=run?'⏸ Pause motion':'▶ Resume motion'}})();
+
+/* 4 marquee */
+const logos=['NORTHWIND','HELIX','ARCADIA','LOOPWORK','VANTA','ORBITAL','KITE&CO','MERIDIAN'];
+$('#mqTrack').innerHTML=[...logos,...logos].map(l=>`<button class="logoitem" onclick="toast('${l} — logo clicked')">${l}</button>`).join('');
+
+/* 5 stats */
+const statData=[[12408,'readers',0],[98,'% satisfaction',0],[42,'sections here',0],[4.9,'avg rating',1]];
+$('#stats').innerHTML=statData.map((s,i)=>`<div class="card stat"><b id="stat${i}">0</b><span>${s[1]}</span></div>`).join('');
+function runStats(){statData.forEach((s,i)=>{const el=$('#stat'+i),t0=performance.now();
+ (function tick(t){const p=Math.min((t-t0)/1300,1),v=s[0]*(1-Math.pow(1-p,3));
+  el.textContent=s[2]?v.toFixed(1):Math.round(v).toLocaleString();if(p<1)requestAnimationFrame(tick)})(t0)})}
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){runStats();o.disconnect()}}).observe($('#stats'));
+
+/* 6 bento */
+const bento=[['◈','One surface','Everything important, nothing noisy.','wide'],['⚡','Fast by default','Instant interactions, no spinners.',''],['🔒','Private','Your data stays yours.',''],['✦','Crafted details','The small things, done properly.','tall'],['↗','Grows with you','From first user to first million.','wide'],['◎','Focused','One job per screen.','']];
+$('#bento').innerHTML=bento.map(b=>`<button class="card ${b[3]}" onclick="toast('${b[1]} — bento tile')"><div style="font-size:24px;color:var(--acc)">${b[0]}</div><h3>${b[1]}</h3><p>${b[2]}</p></button>`).join('');
+
+/* generic tabs helper */
+function makeTabs(attr,items,panel){const bar=document.querySelector(`[data-tabs="${attr}"]`);
+ bar.innerHTML=items.map((t,i)=>`<button class="tab${i?'':' on'}" data-i="${i}">${t[0]}</button>`).join('');
+ const show=i=>{bar.querySelectorAll('.tab').forEach((b,j)=>b.classList.toggle('on',i===j));panel(items[i],i)};
+ bar.onclick=e=>{const b=e.target.closest('.tab');if(b)show(+b.dataset.i)};show(0)}
+makeTabs('feat',[['Design','◈','Interfaces that feel inevitable — spacing, type and motion tuned as one system.'],
+ ['Build','⚡','Ship in days, not quarters. Sensible defaults, escape hatches everywhere.'],
+ ['Measure','◎','See what people actually do, then improve the one thing that matters.']],
+ t=>{$('#featPanel').innerHTML=`<div class="split"><div class="art" style="min-height:170px">${t[1]}</div><div><h3 style="font-size:26px;margin:0 0 8px">${t[0]}</h3><p class="mut">${t[2]}</p><button class="btn soft sm" onclick="toast('Exploring ${t[0]}')">Explore ${t[0]} →</button></div></div>`});
+makeTabs('plain',[['Overview','The short version: this tab panel swaps content without a page load.'],
+ ['Details','Keyboard-focusable tabs, clear active state, content announced in place.'],
+ ['History','Tabs have survived every design era because they simply work.']],
+ t=>{$('#plainPanel').innerHTML=`<h3 style="margin-top:0">${t[0]}</h3><p>${t[1]}</p>`});
+
+/* 8 pricing */
+const plans=[['Starter',0,0,['3 projects','Community support','Basic analytics']],
+ ['Pro',499,399,['Unlimited projects','Priority support','Advanced analytics','Custom domain']],
+ ['Studio',1499,1199,['Everything in Pro','Team roles','Audit log','Dedicated manager']]];
+function renderPlans(yearly){$('#plans').innerHTML=plans.map((p,i)=>`<div class="card plan${i===1?' pop':''}">${i===1?'<span class="pill">Most popular</span>':''}
+ <h3>${p[0]}</h3><div class="price">₹${(yearly?p[2]:p[1]).toLocaleString()}<span class="small mut">/mo</span></div>
+ <p class="small mut">${yearly?'Billed yearly':'Billed monthly'}${p[1]===0?' · free forever':''}</p>
+ <ul class="tick">${p[3].map(f=>`<li>${f}</li>`).join('')}</ul>
+ <button class="btn ${i===1?'':'ghost'}" style="width:100%" onclick="toast('${p[0]} plan selected — ₹${yearly?p[2]:p[1]}/mo')">Choose ${p[0]}</button></div>`).join('')}
+renderPlans(false);
+$('#billToggle').onchange=e=>{renderPlans(e.target.checked);toast(e.target.checked?'Yearly billing — 20% saved':'Monthly billing')};
+
+/* 9 compare */
+const cmp=[['Projects','3','Unlimited','Unlimited'],['Analytics','Basic','Advanced','Advanced + export'],['Support','Community','Priority','Dedicated'],['Custom domain','—','✓','✓'],['Team roles','—','—','✓'],['Price / mo','₹0','₹499','₹1,499']];
+$('#compare tbody').innerHTML=cmp.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+$('#compare').onclick=e=>{const th=e.target.closest('th[data-col]');if(!th)return;const col=+th.dataset.col;
+ $$('#compare th,#compare td').forEach(c=>c.classList.toggle('hl',c.cellIndex===col));toast(th.textContent+' column highlighted')};
+
+/* 10 testimonial carousel */
+const quotes=[['“It replaced four tools and a lot of arguing. The calmest software we own.”','Asha R. — Ops Lead'],
+ ['“Every detail feels considered. Our customers noticed before we announced it.”','Dev M. — Founder'],
+ ['“Fast, honest, and it just works on every device we throw at it.”','Sara K. — Product Designer']];
+let qi=0,qTimer;
+function showT(){$('#tQuote').textContent=quotes[qi][0];$('#tAuthor').textContent=quotes[qi][1];
+ $('#tDots').innerHTML=quotes.map((_,i)=>`<button class="dot${i===qi?' on':''}" aria-label="Quote ${i+1}" onclick="qi=${i};showT();resetQ()"></button>`).join('')}
+function stepT(d){qi=(qi+d+quotes.length)%quotes.length;showT();resetQ()}
+function resetQ(){clearInterval(qTimer);qTimer=setInterval(()=>{qi=(qi+1)%quotes.length;showT()},5000)}
+showT();resetQ();
+
+/* 11 wall */
+const wallData=[['Mira','“Shipped our landing page in an afternoon.”',128],['Jon','“The first dashboard my team actually opens.”',86],
+ ['Priya','“Support replies like a human. Rare.”',204],['Leo','“Worth every rupee, twice over.”',57],
+ ['Nina','“Clean, quick, zero learning curve.”',143],['Omar','“It made our weekly review 30 minutes shorter.”',92]];
+$('#wall').innerHTML=wallData.map((w,i)=>`<div class="card"><p style="color:var(--txt)">${w[1]}</p><div class="row" style="justify-content:space-between;margin-top:12px"><b class="small">${w[0]}</b><button class="btn ghost sm" data-like="${i}">♥ <span>${w[2]}</span></button></div></div>`).join('');
+$('#wall').onclick=e=>{const b=e.target.closest('[data-like]');if(!b)return;const s=b.querySelector('span');
+ const on=b.classList.toggle('soft');s.textContent=+s.textContent+(on?1:-1)};
+
+/* 12 faq */
+const faqs=[['Is there a free plan?','Yes — Starter is free forever, no card required.'],
+ ['Can I cancel anytime?','Anytime, in two clicks. Your data exports with you.'],
+ ['Does it work on phones?','Fully. Every layout here adapts from watch-width to wall-width.'],
+ ['What support do I get?','Humans, within a day on free plans and within hours on Pro.']];
+$('#faq').innerHTML=faqs.map(f=>`<div class="faq"><button>${f[0]}<span class="chev">＋</span></button><div class="a">${f[1]}</div></div>`).join('');
+$('#faq').onclick=e=>{const item=e.target.closest('.faq');if(!item)return;const was=item.classList.contains('open');
+ $$('#faq .faq').forEach(f=>f.classList.remove('open'));if(!was)item.classList.add('open')};
+
+/* 13 gallery */
+const gal=[['Dawn Ridge','linear-gradient(140deg,#134e4a,#2dd4bf)','▲'],['Night Grid','linear-gradient(140deg,#0f172a,#155e75)','▦'],
+ ['Ember Field','linear-gradient(140deg,#451a03,#b45309)','✦'],['Mist Valley','linear-gradient(140deg,#1e293b,#64748b)','≈'],
+ ['Bloom','linear-gradient(140deg,#500724,#db2777)','❀'],['Deep Current','linear-gradient(140deg,#082f49,#0284c7)','≋'],
+ ['Sand Dune','linear-gradient(140deg,#451a03,#d97706)','◠'],['Aurora','linear-gradient(140deg,#052e16,#16a34a)','☄']];
+let gi=0;
+$('#gallery').innerHTML=gal.map((g,i)=>`<button class="tile" style="background:${g[1]}" onclick="openLight(${i})"><span>${g[2]} ${g[0]}</span></button>`).join('');
+function openLight(i){gi=i;paintLight();$('#lightOv').classList.add('open')}
+function paintLight(){$('#lightArt').style.background=gal[gi][1];$('#lightArt').textContent=gal[gi][2];
+ $('#lightCap').textContent=`${gal[gi][0]} · ${gi+1} / ${gal.length}`}
+function stepLight(d){gi=(gi+d+gal.length)%gal.length;paintLight()}
+
+/* 14 drag carousel */
+$('#dragRow').innerHTML=gal.map(g=>`<div class="card"><div class="tile" style="background:${g[1]};height:110px;margin-bottom:12px"><span>${g[2]}</span></div><h3>${g[0]}</h3><p>Drag me sideways. Scroll-snap keeps cards aligned.</p><button class="btn soft sm" style="margin-top:10px" onclick="toast('${g[0]} opened')">Open</button></div>`).join('');
+(()=>{const el=$('#dragRow');let down=false,sx=0,sl=0;
+ el.addEventListener('pointerdown',e=>{down=true;sx=e.clientX;sl=el.scrollLeft;el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(down)el.scrollLeft=sl-(e.clientX-sx)});
+ ['pointerup','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>down=false))})();
+
+/* 18 loading button */
+function loadDemo(b){b.disabled=true;b.textContent='◌ Loading…';setTimeout(()=>{b.disabled=false;b.textContent='✓ Done — again?';toast('Loaded successfully')},1200)}
+
+/* forms */
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+$('#signup').onsubmit=e=>{e.preventDefault();const f=e.target,err=$('#suErr');
+ if(!f.name.value.trim())return err.textContent='Please add your name.';
+ if(!emailOk(f.email.value))return err.textContent='That email does not look right.';
+ if(f.pass.value.length<8)return err.textContent='Password needs 8+ characters.';
+ err.textContent='';f.classList.add('hidden');
+ $('#suDone').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:36px">✓</div><h3>Welcome, ${f.name.value.trim().split(' ')[0]}!</h3><p>${f.plan.value} account created for ${f.email.value}.</p><button class="btn ghost sm" style="margin-top:12px" onclick="document.getElementById('signup').classList.remove('hidden');document.getElementById('suDone').innerHTML=''">Create another</button></div>`;
+ toast('Account created ✓')};
+$('#cMsg').oninput=e=>$('#cCount').textContent=e.target.value.length;
+$('#contact').onsubmit=e=>{e.preventDefault();const f=e.target,err=$('#cErr');
+ if(!f.name.value.trim())return err.textContent='Name, please.';
+ if(!emailOk(f.email.value))return err.textContent='Valid email, please.';
+ if(f.msg.value.trim().length<10)return err.textContent='Message needs a little more (10+ characters).';
+ err.innerHTML='<span class="ok">✓ Message sent. We reply within a day.</span>';toast('Message sent ✓');f.reset();$('#cCount').textContent=0};
+let readers=12408;
+$('#news').onsubmit=e=>{e.preventDefault();const v=e.target.email.value;
+ if(!emailOk(v))return $('#nErr').textContent='Enter a valid email to subscribe.';
+ $('#nErr').innerHTML='<span class="ok">✓ You are in. First issue lands Sunday.</span>';
+ $('#nCount').textContent=(++readers).toLocaleString()+' readers already in';toast('Subscribed ✓');e.target.reset()};
+
+/* 22 search list */
+const tools=[['Figma','Design'],['Linear','Planning'],['Raycast','Productivity'],['Notion','Docs'],['Vercel','Deploy'],['Framer','Design'],['Arc','Browser'],['Obsidian','Notes'],['Blender','3D']];
+function renderList(q=''){const hits=tools.filter(t=>(t[0]+t[1]).toLowerCase().includes(q));
+ $('#listGrid').innerHTML=hits.length?hits.map(t=>`<button class="card" style="text-align:left" onclick="toast('${t[0]} — ${t[1]}')"><h3 style="margin-top:0">${t[0]}</h3><p>${t[1]}</p></button>`).join('')
+ :'<p class="mut">No tools match. Try another word.</p>';
+ $('#listCount').textContent=hits.length+' of '+tools.length+' tools'}
+renderList();$('#listSearch').oninput=e=>renderList(e.target.value.trim().toLowerCase());
+
+/* 23 sortable */
+let rows=[{name:'BreachWatch',stars:412,year:2025,lang:'TypeScript'},{name:'CipherLink',stars:268,year:2024,lang:'Python'},
+ {name:'FrameTrace',stars:531,year:2026,lang:'Rust'},{name:'Wiggle Studio',stars:189,year:2026,lang:'JavaScript'},
+ {name:'Love Globe',stars:97,year:2025,lang:'JavaScript'}],sortDir={};
+function renderRows(){$('#sortTable tbody').innerHTML=rows.map(r=>`<tr><td><b>${r.name}</b></td><td>★ ${r.stars}</td><td>${r.year}</td><td>${r.lang}</td></tr>`).join('')}
+renderRows();
+$('#sortTable').onclick=e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;
+ sortDir[k]=-(sortDir[k]||-1);rows.sort((a,b)=>(a[k]>b[k]?1:-1)*sortDir[k]);renderRows();
+ toast('Sorted by '+k+(sortDir[k]>0?' ↑':' ↓'))};
+
+/* 24 pagination */
+const items=Array.from({length:18},(_,i)=>['Item '+(i+1),'A paged card. Six per page, three pages total.']);
+let page=1;const per=6,pages=Math.ceil(items.length/per);
+function renderPage(){$('#pageGrid').innerHTML=items.slice((page-1)*per,page*per)
+ .map(it=>`<div class="card"><h3 style="margin-top:0">${it[0]}</h3><p>${it[1]}</p></div>`).join('');
+ $('#pager').innerHTML=`<button ${page===1?'disabled':''} onclick="goPage(${page-1})">←</button>`+
+  Array.from({length:pages},(_,i)=>`<button class="${page===i+1?'on':''}" onclick="goPage(${i+1})">${i+1}</button>`).join('')+
+  `<button ${page===pages?'disabled':''} onclick="goPage(${page+1})">→</button><span class="mut small" style="align-self:center">Page ${page} of ${pages}</span>`}
+function goPage(p){page=Math.min(Math.max(p,1),pages);renderPage()}
+renderPage();
+
+/* 25 progress */
+let barVals=[82,64,45,91];const barNames=['Design system','Documentation','Mobile polish','Performance'];
+function renderBars(){$('#bars').innerHTML=barNames.map((n,i)=>`<div><div class="row" style="justify-content:space-between"><span>${n}</span><b>${barVals[i]}%</b></div><div class="bar"><i style="width:${barVals[i]}%"></i></div></div>`).join('')}
+function runBars(){const keep=[...barVals];barVals=barVals.map(()=>0);renderBars();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{barVals=keep;renderBars()}))}
+function bumpBars(d){barVals=barVals.map(v=>Math.min(100,Math.max(0,v+d)));renderBars()}
+renderBars();
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){runBars();o.disconnect()}}).observe($('#bars'));
+
+/* 26 timeline */
+const tl=[['2023','The spark','First Stark-style HUD experiments — fascination becomes a build habit.'],
+ ['2024','First ships','Portfolio projects go live; feedback loops start.'],
+ ['2025','Craft era','Micro-interactions, gesture UX and design systems.'],
+ ['2026','The company','Outreach, products and content — run like a studio.']];
+$('#timeline').innerHTML=tl.map((t,i)=>`<div><button class="btn soft sm" onclick="showTl(${i})">${t[0]}</button> <b>${t[1]}</b></div>`).join('');
+function showTl(i){$('#tlDetail').innerHTML=`<b style="color:var(--acc)">${tl[i][0]}</b><h3 style="margin:4px 0">${tl[i][1]}</h3><p>${tl[i][2]}</p>`}
+showTl(3);
+
+/* 27 team */
+const team=[['AR','Asha Rao','Design Lead'],['DM','Dev Mehta','Engineer'],['SK','Sara Khan','Product'],['LO','Leo Ortiz','Motion']];
+$('#team').innerHTML=team.map((t,i)=>`<div class="card" style="text-align:center"><div class="avatar" style="margin:auto">${t[0]}</div><h3>${t[1]}</h3><p>${t[2]}</p><button class="btn ghost sm" style="margin-top:12px" data-follow="${i}">Follow</button></div>`).join('');
+$('#team').onclick=e=>{const b=e.target.closest('[data-follow]');if(!b)return;
+ const on=b.textContent==='Follow';b.textContent=on?'✓ Following':'Follow';b.classList.toggle('soft',on);
+ toast(on?'Following '+team[b.dataset.follow][1]:'Unfollowed '+team[b.dataset.follow][1])};
+
+/* 28 blog */
+const posts=[['Design','Small details, big feel','Why thresholds and timings carry emotion.'],
+ ['Build','Ship the core first','Cut everything that is not eye-catching and functional.'],
+ ['Design','Near-black, thin glass','A taste system in three rules.'],
+ ['Money','Present-tense revenue','Future deals do not pay today’s bills.'],
+ ['Build','Verify before you send','Screenshot it. Tap every button. Then share.'],
+ ['Money','Pitch the specific idea','Generic offers get generic silence.']];
+let blogCat='All';const saved=new Set();
+function renderBlog(){const cats=['All','Design','Build','Money'];
+ $('#blogTabs').innerHTML=cats.map(c=>`<button class="tab${c===blogCat?' on':''}" onclick="blogCat='${c}';renderBlog()">${c}</button>`).join('');
+ $('#blogGrid').innerHTML=posts.map((p,i)=>({p,i})).filter(({p})=>blogCat==='All'||p[0]===blogCat)
+ .map(({p,i})=>`<div class="card"><span class="pill">${p[0]}</span><h3>${p[1]}</h3><p>${p[2]}</p>
+ <div class="row" style="margin-top:12px"><button class="btn soft sm" onclick="toast('Opening: ${p[1]}')">Read →</button>
+ <button class="btn ghost sm" onclick="toggleSave(${i},this)">${saved.has(i)?'🔖 Saved':'☆ Save'}</button></div></div>`).join('')}
+function toggleSave(i,b){saved.has(i)?saved.delete(i):saved.add(i);b.textContent=saved.has(i)?'🔖 Saved':'☆ Save';
+ toast(saved.has(i)?'Bookmarked':'Bookmark removed')}
+renderBlog();
+
+/* 29 products + cart */
+const prods=[['Aurora Lamp',1299,'◐'],['Focus Timer',899,'◔'],['Desk Mat — Slate',649,'▭']];
+let cart=0,cartSum=0;const qty=[1,1,1];
+function renderProds(){$('#products').innerHTML=prods.map((p,i)=>`<div class="card"><div class="art" style="min-height:120px;font-size:38px">${p[2]}</div>
+ <h3>${p[0]}</h3><p>₹${p[1].toLocaleString()}</p><div class="row" style="margin-top:12px">
+ <button class="btn ghost sm" onclick="chgQty(${i},-1)">−</button><b>${qty[i]}</b><button class="btn ghost sm" onclick="chgQty(${i},1)">＋</button>
+ <button class="btn sm" onclick="addCart(${i})">Add to cart</button></div></div>`).join('')}
+function chgQty(i,d){qty[i]=Math.min(9,Math.max(1,qty[i]+d));renderProds()}
+function addCart(i){cart+=qty[i];cartSum+=qty[i]*prods[i][1];
+ $('#cartCount').textContent=cart;$('#cartTotal').textContent=cartSum.toLocaleString();
+ toast(`Added ${qty[i]} × ${prods[i][0]} — cart ₹${cartSum.toLocaleString()}`)}
+renderProds();
+
+/* 30 countdown */
+let cdTarget=Date.now()+2*864e5,cdPaused=false,cdLeft=0;
+function resetCd(){cdTarget=Date.now()+2*864e5;cdPaused=false;$('#cdPause').textContent='⏸ Pause';toast('Countdown reset')}
+$('#cdPause').onclick=e=>{if(cdPaused){cdTarget=Date.now()+cdLeft;cdPaused=false;e.target.textContent='⏸ Pause'}
+ else{cdLeft=cdTarget-Date.now();cdPaused=true;e.target.textContent='▶ Resume'}};
+setInterval(()=>{let ms=Math.max(0,(cdPaused?Date.now()+cdLeft:cdTarget)-Date.now());
+ const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
+ $('#cd').innerHTML=[[d,'days'],[h,'hours'],[m,'mins'],[s,'secs']]
+ .map(u=>`<div><b>${String(u[0]).padStart(2,'0')}</b><span>${u[1]}</span></div>`).join('')},250);
+
+/* 31 settings */
+const settings=[['Notifications','Email + push summaries',true],['Dark mode','Near-black everywhere',true],
+ ['Auto-save','Save drafts as you type',true],['Public profile','Anyone can find you',false],['Beta features','Early, occasionally wobbly',false]];
+$('#settings').innerHTML=settings.map((s,i)=>`<div class="card row" style="justify-content:space-between"><div><b>${s[0]}</b><p>${s[1]}</p></div>
+ <label class="switch"><input type="checkbox" data-set="${i}" ${s[2]?'checked':''}><i></i></label></div>`).join('');
+function setSummary(){const on=$$('[data-set]').filter(c=>c.checked).map(c=>settings[c.dataset.set][0]);
+ $('#setSummary').innerHTML='Active: <b class="ok">'+(on.join(' · ')||'none')+'</b>'}
+$('#settings').onchange=e=>{setSummary();toast(settings[e.target.dataset.set][0]+(e.target.checked?' on':' off'))};
+setSummary();
+
+/* 32 sliders */
+function paintRange(){const s=$('#rSize').value,r=$('#rRad').value,o=$('#rOp').value;
+ $('#rSizeV').textContent=s;$('#rRadV').textContent=r;$('#rOpV').textContent=o;
+ const p=$('#rPreview');p.style.width=p.style.height=s+'px';p.style.borderRadius=r+'px';p.style.opacity=o/100}
+['rSize','rRad','rOp'].forEach(id=>$('#'+id).oninput=paintRange);paintRange();
+
+/* 33 color picker */
+const swatches=['#2dd4bf','#38bdf8','#a78bfa','#f472b6','#fbbf24','#34d399','#fb7185','#e2e8f0'];
+function setAccent(hex){document.documentElement.style.setProperty('--acc',hex);
+ $('#accHex').textContent=hex;$('#customColor').value=hex;
+ $$('.swatch').forEach(s=>s.classList.toggle('on',s.dataset.c===hex))}
+$('#swatches').innerHTML=swatches.map(c=>`<button class="swatch" data-c="${c}" style="background:${c}" aria-label="Accent ${c}" onclick="setAccent('${c}');toast('Accent → ${c}')"></button>`).join('');
+$('#customColor').oninput=e=>setAccent(e.target.value);
+setAccent('#2dd4bf');
+
+/* 34 avatar stack */
+const people=[['AR','Asha — designing'],['DM','Dev — shipping'],['SK','Sara — reviewing'],['LO','Leo — animating'],['+9','9 more people']];
+$('#stack').innerHTML=people.map(p=>`<button class="avatar" data-tip="${p[1]}" aria-label="${p[1]}" onclick="document.getElementById('stackNote').textContent='${p[1]}'">${p[0]}</button>`).join('');
+
+/* 35 breadcrumb + stepper */
+const steps=[['Account','Name, email, password — the basics.'],['Profile','Photo, bio, and how you want to appear.'],
+ ['Plan','Pick Starter, Pro or Studio. Change anytime.'],['Done','You are in. Welcome aboard ✓']];
+let step=0;
+function renderStep(){$('#crumb').innerHTML=['Home','Sign up',steps[step][0]].map((c,i,a)=>
+  i<a.length-1?`<button onclick="toast('Breadcrumb: ${c}')">${c}</button><span>›</span>`:`<b style="color:var(--txt)">${c}</b>`).join('');
+ $('#stepBar').innerHTML=steps.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('');
+ $('#stepPanel').innerHTML=`<span class="eyebrow">Step ${step+1} of ${steps.length}</span><h3 style="margin:6px 0">${steps[step][0]}</h3><p>${steps[step][1]}</p>`;
+ $('#stepBack').disabled=step===0;$('#stepNext').textContent=step===steps.length-1?'Finish ✓':'Next →'}
+$('#stepBack').onclick=()=>{step=Math.max(0,step-1);renderStep()};
+$('#stepNext').onclick=()=>{if(step===steps.length-1){toast('Wizard complete ✓');step=0}else step++;renderStep()};
+renderStep();
+
+/* 36 alerts */
+function renderAlerts(){const a=[['✓','Saved','Your changes are live.'],['ℹ','New version','v2.1 adds the command palette.'],
+ ['⚠','Storage 80% full','Archive old projects to free space.']];
+ $('#alerts').innerHTML=a.map(x=>`<div class="alert"><span><b style="color:var(--acc)">${x[0]} ${x[1]}</b> <span class="mut">— ${x[2]}</span></span><button aria-label="Dismiss" onclick="this.parentElement.remove();toast('Alert dismissed')">✕</button></div>`).join('')}
+renderAlerts();
+
+/* 37 skeleton */
+function skeleton(loading){$('#skelBox').innerHTML=loading
+ ?`<div class="grid"><div class="row" style="flex-wrap:nowrap"><div class="skel" style="width:52px;height:52px;border-radius:50%;flex:none"></div><div style="flex:1" class="grid"><div class="skel" style="height:16px;width:45%"></div><div class="skel" style="height:13px;width:70%"></div></div></div><div class="skel" style="height:110px"></div><div class="skel" style="height:14px;width:85%"></div></div>`
+ :`<div class="card"><div class="row"><div class="avatar">AR</div><div><b>Asha Rao</b><p>Design Lead · just now</p></div></div><p style="margin-top:12px;color:var(--txt)">Content loaded. The skeleton held the layout still, so nothing jumped.</p><button class="btn soft sm" style="margin-top:10px" onclick="toast('Liked ✓')">♥ Like</button></div>`}
+skeleton(true);setTimeout(()=>skeleton(false),1600);
+
+/* 38 empty state */
+function fillEmpty(){$('#emptyBox').innerHTML=`<div class="grid g3" style="text-align:left">
+ ${['First saved item','Second saved item','Third saved item'].map((t,i)=>`<div class="card"><h3 style="margin-top:0">${t}</h3><p>Added just now.</p><button class="btn ghost sm" style="margin-top:10px" onclick="this.closest('.card').remove();toast('Item removed')">Remove</button></div>`).join('')}
+ </div><button class="btn ghost sm" style="margin-top:16px" onclick="location.hash='s38';toast('Back to empty-state demo — reload to reset')">↻ Reset demo (reload)</button>`;
+ toast('Items added — empty state filled')}
+
+/* 40 mega footer */
+const mega=[['Product',['Features','Pricing','Changelog','Roadmap']],['Company',['About','Careers','Press','Contact']],
+ ['Resources',['Docs','Guides','Community','Support']],['Legal',['Privacy','Terms','Security','Cookies']]];
+$('#mega').innerHTML=mega.map(c=>`<div><h4>${c[0]}</h4>${c[1].map(l=>`<a href="#s40" onclick="toast('Footer: ${c[0]} → ${l}')">${l}</a>`).join('')}</div>`).join('')+
+ `<div><h4>Stay in the loop</h4><form id="footNews"><input type="email" placeholder="Email" aria-label="Footer email" style="margin-bottom:8px"><button class="btn sm" style="width:100%">Subscribe</button></form></div>`;
+$('#footNews').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value;
+ toast(emailOk(v)?'Subscribed from the footer ✓':'Enter a valid email first');if(emailOk(v))e.target.reset()};
+
+/* 41 navbar variants */
+$('#navDemo').addEventListener('scroll',e=>$('#fakeNav').classList.toggle('shrunk',e.target.scrollTop>30));
+function navVariant(v){const n=$('#fakeNav');
+ n.style.background=v==='solid'?'#0a1210':'rgba(10,18,16,.82)';
+ n.style.backdropFilter=v==='solid'?'none':'blur(14px)';toast('Navbar: '+v)}
+
+/* 42 command palette */
+let cmdSel=0,cmdHits=[];
+function openCmd(){$('#cmdOv').classList.add('open');$('#cmdInput').value='';renderCmd('');setTimeout(()=>$('#cmdInput').focus(),50)}
+function renderCmd(q){cmdHits=S.map((s,i)=>({name:s.name,i})).filter(x=>x.name.toLowerCase().includes(q));
+ cmdSel=0;$('#cmdList').innerHTML=cmdHits.length?cmdHits.map((x,j)=>
+ `<button class="cmditem${j===cmdSel?' sel':''}" data-j="${j}"><span>${x.name}</span><span class="mut small">#${x.i+1}</span></button>`).join('')
+ :'<p class="mut" style="padding:14px 17px">No matching sections.</p>'}
+function pickCmd(j){const hit=cmdHits[j];if(!hit)return;closeOv('cmdOv');
+ document.getElementById('s'+(hit.i+1)).scrollIntoView({behavior:'smooth'});
+ toast('Jumped to #'+(hit.i+1)+' — '+hit.name)}
+$('#cmdInput').addEventListener('input',e=>renderCmd(e.target.value.trim().toLowerCase()));
+$('#cmdList').onclick=e=>{const b=e.target.closest('.cmditem');if(b)pickCmd(+b.dataset.j)};
+function cmdKeys(e){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();
+  cmdSel=(cmdSel+(e.key==='ArrowDown'?1:-1)+cmdHits.length)%Math.max(cmdHits.length,1);
+  $$('#cmdList .cmditem').forEach((el,j)=>el.classList.toggle('sel',j===cmdSel));
+  const sel=$('#cmdList .cmditem.sel');if(sel)sel.scrollIntoView({block:'nearest'})}
+ if(e.key==='Enter')pickCmd(cmdSel)}
+/* deep-link: land instantly instead of smooth-scrolling from the top */
+if(location.hash){const t=document.querySelector(location.hash);
+ if(t){document.documentElement.style.scrollBehavior='auto';t.scrollIntoView();
+  requestAnimationFrame(()=>document.documentElement.style.scrollBehavior='')}}
+</script></body></html>

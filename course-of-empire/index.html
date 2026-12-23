@@ -1,0 +1,180 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Course of Empire — A Scroll Painting by Yash</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#07090c;color:#e8e2d4;font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
+#track{height:640vh;position:relative}
+#stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(2,4,7,.55) 100%)}
+header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:20px 26px;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.eyebrow{font:600 10px/1.4 system-ui;letter-spacing:.34em;text-transform:uppercase;color:#d8b36a}
+h1{margin:4px 0 0;font-size:clamp(22px,3.4vw,40px);font-weight:400;letter-spacing:.04em}
+h1 em{color:#e9c877}
+.byline{text-align:right;font:500 11px/1.6 system-ui;letter-spacing:.18em;text-transform:uppercase;color:rgba(232,226,212,.75)}
+#plaque{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:min(620px,calc(100vw - 36px));text-align:center;padding:18px 28px 16px;background:rgba(10,12,15,.52);border:1px solid rgba(216,179,106,.35);border-radius:4px;backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,200,.14);transition:opacity .25s}
+#plaque .num{font:600 10px system-ui;letter-spacing:.42em;color:#d8b36a;text-transform:uppercase}
+#plaque h2{margin:5px 0 6px;font-size:clamp(24px,3.6vw,36px);font-weight:400;letter-spacing:.06em}
+#plaque p{margin:0 auto;max-width:48ch;font-size:clamp(13px,1.5vw,15.5px);line-height:1.55;color:rgba(232,226,212,.86);font-style:italic}
+#bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12)}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#8a6a35,#e9c877);box-shadow:0 0 12px rgba(233,200,119,.8)}
+#dots{position:absolute;right:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px}
+#dots button{width:26px;height:26px;border-radius:50%;border:1px solid rgba(216,179,106,.5);background:rgba(8,10,13,.45);color:#d8b36a;font:600 9px system-ui;cursor:pointer;backdrop-filter:blur(8px);transition:.25s}
+#dots button:hover{transform:scale(1.15)}#dots button.on{background:#d8b36a;color:#171207;box-shadow:0 0 18px rgba(216,179,106,.65)}
+#hint{position:absolute;left:50%;bottom:calc(44px + 138px);transform:translateX(-50%);font:600 10px system-ui;letter-spacing:.34em;text-transform:uppercase;color:rgba(255,246,220,.85);text-shadow:0 2px 10px #000;animation:bob 2.2s ease-in-out infinite;transition:opacity .4s;white-space:nowrap}
+@keyframes bob{50%{transform:translate(-50%,7px)}}
+@media(max-width:640px){header{padding:16px}.byline{display:none}#plaque{bottom:30px;padding:14px 18px}#hint{bottom:calc(30px + 132px)}#dots{right:10px;gap:10px}}
+</style></head><body>
+<div id="track"><div id="stage">
+<canvas id="cv"></canvas><div class="vignette"></div>
+<header><div><div class="eyebrow">A scroll painting · Five chapters</div><h1>The Course of <em>Empire</em></h1></div>
+<div class="byline">An original work<br>by Yash Pathak</div></header>
+<div id="hint">Scroll to walk through time ↓</div>
+<nav id="dots" aria-label="Chapters"></nav>
+<section id="plaque" aria-live="polite"><div class="num" id="pNum"></div><h2 id="pTitle"></h2><p id="pText"></p></section>
+<div id="bar"><div id="fill"></div></div>
+</div></div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W,H,DPR;
+function size(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',()=>{size();draw(cur)});size();
+/* deterministic rng */
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+const buildings=[],trees=[],rocks=[],stars=[];
+for(let i=0;i<46;i++)buildings.push({x:.30+rnd()*.44,w:.020+rnd()*.026,h:.09+rnd()*.26,dome:rnd()<.16,brk:rnd(),win:rnd()});
+buildings.sort((a,b)=>a.h-b.h);
+for(let i=0;i<70;i++)trees.push({x:rnd(),s:.5+rnd(),d:rnd()});
+for(let i=0;i<26;i++)rocks.push({x:rnd(),s:.4+rnd()*1.3,d:rnd()});
+for(let i=0;i<130;i++)stars.push({x:rnd(),y:rnd()*.5,r:rnd()*1.4+.3,tw:rnd()*6.28});
+/* keyframes: skyTop, skyMid, skyLow, sunY, sunGlow, city(0-1 growth), ruin, veg, haze, lit */
+const K=[
+{top:'#1b2b47',mid:'#7d8aa5',low:'#e8c9a0',sun:.55,glow:.75,city:0,ruin:0,veg:1,haze:.5,lit:0},
+{top:'#274a72',mid:'#8fb4c9',low:'#f4dcb2',sun:.34,glow:.8,city:.45,ruin:0,veg:.85,haze:.38,lit:.15},
+{top:'#1d4e79',mid:'#7fb6cf',low:'#ffe9bd',sun:.20,glow:1,city:1,ruin:0,veg:.6,haze:.3,lit:.35},
+{top:'#3a3350',mid:'#a06a5e',low:'#f2a65e',sun:.52,glow:.95,city:1,ruin:.45,veg:.75,haze:.45,lit:.9},
+{top:'#141c2b',mid:'#3d4a5c',low:'#8d8574',sun:.78,glow:.3,city:1,ruin:1,veg:1.15,haze:.62,lit:0}];
+const chapters=[
+['Chapter I','The Savage Dawn','Before marble, there was river and pine. A few fires in the valley, and all of time ahead of them.'],
+['Chapter II','The Rising','Stone learned to stand. Towers climbed the hill, and the river carried timber, grain — and ambition.'],
+['Chapter III','The Golden Age','At noon the empire believed the sun was its own. Domes, banners, a thousand lit windows.'],
+['Chapter IV','The Long Dusk','Empires rarely fall in a day. They dim — one unlit window, one cracked column at a time.'],
+['Chapter V','The Ruin','The river keeps what the marble could not. Vines write the last chapter, and it is beautiful too.']];
+const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const css=c=>`rgb(${c.map(v=>Math.round(v)).join(',')})`;
+function frame(t){const f=Math.min(t,0.9999)*4,i=Math.floor(f),u=f-i,s=u*u*(3-2*u),A=K[i],B=K[i+1];
+ return{top:mix(hx(A.top),hx(B.top),s),mid:mix(hx(A.mid),hx(B.mid),s),low:mix(hx(A.low),hx(B.low),s),
+ sun:A.sun+(B.sun-A.sun)*s,glow:A.glow+(B.glow-A.glow)*s,city:A.city+(B.city-A.city)*s,
+ ruin:A.ruin+(B.ruin-A.ruin)*s,veg:A.veg+(B.veg-A.veg)*s,haze:A.haze+(B.haze-A.haze)*s,lit:A.lit+(B.lit-A.lit)*s}}
+function ridge(base,amp,freq,ph,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-60,H);
+ for(let x=-60;x<=W+60;x+=14){const y=base-Math.abs(Math.sin(x*freq+ph))*amp-Math.abs(Math.sin(x*freq*3.1+ph*2))*amp*.34-Math.sin(x*freq*9.7+ph)*amp*.07;ctx.lineTo(x,y)}
+ ctx.lineTo(W+60,H);ctx.closePath();ctx.fill()}
+let cur=0,target=0;
+function draw(t){
+ const F=frame(t);
+ /* camera: slow push-in then pull-back, pan right across the valley */
+ const zoom=1+Math.sin(t*Math.PI)*.22,panX=(t-.5)*W*.10,panY=Math.sin(t*Math.PI)*-H*.03;
+ ctx.save();ctx.translate(W/2+panX,H*.62+panY);ctx.scale(zoom,zoom);ctx.translate(-W/2,-H*.62);
+ /* sky */
+ const sky=ctx.createLinearGradient(0,-H*.2,0,H*.72);
+ sky.addColorStop(0,css(F.top));sky.addColorStop(.55,css(F.mid));sky.addColorStop(1,css(F.low));
+ ctx.fillStyle=sky;ctx.fillRect(-W*.3,-H*.3,W*1.6,H*1.6);
+ /* stars fade in at the ends */
+ const starA=Math.max(0,1-F.glow*1.6)+Math.max(0,(t-.86)*4);
+ if(starA>0){ctx.fillStyle=`rgba(255,250,230,${Math.min(.85,starA)})`;
+  for(const s of stars){ctx.globalAlpha=Math.min(.9,starA*(0.5+0.5*Math.sin(s.tw+t*20)));ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,7);ctx.fill()}ctx.globalAlpha=1}
+ /* sun — the one key light, upper right */
+ const sx=W*.72,sy=H*F.sun;
+ const g=ctx.createRadialGradient(sx,sy,0,sx,sy,H*.75);
+ g.addColorStop(0,`rgba(255,226,160,${.85*F.glow})`);g.addColorStop(.18,`rgba(255,196,110,${.38*F.glow})`);g.addColorStop(1,'rgba(255,180,90,0)');
+ ctx.fillStyle=g;ctx.fillRect(-W*.3,-H*.3,W*1.6,H*1.6);
+ ctx.fillStyle=`rgba(255,240,205,${.35+.65*F.glow})`;ctx.beginPath();ctx.arc(sx,sy,Math.min(W,H)*.040,0,7);ctx.fill();
+ const hazeBand=(y0,y1,a)=>{const hg=ctx.createLinearGradient(0,y0,0,y1);const c=F.low.map(Math.round).join(',');
+ hg.addColorStop(0,`rgba(${c},0)`);hg.addColorStop(.55,`rgba(${c},${a})`);hg.addColorStop(1,`rgba(${c},0)`);
+ ctx.fillStyle=hg;ctx.fillRect(-W*.3,y0,W*1.6,y1-y0)};
+ /* far mountains + haze (BG) */
+ ridge(H*.60,H*.30,.0016,1.2,css(mix(F.mid,[40,52,74],.55)));
+ hazeBand(H*.26,H*.66,F.haze*.6);
+ ridge(H*.68,H*.20,.0026,4.1,css(mix(F.mid,[34,48,58],.68)));
+ hazeBand(H*.44,H*.74,F.haze*.42);
+ /* valley floor */
+ const fl=ctx.createLinearGradient(0,H*.62,0,H);
+ fl.addColorStop(0,css(mix(F.low,[74,92,58],.45)));fl.addColorStop(1,'#131a12');
+ ctx.fillStyle=fl;ctx.beginPath();ctx.moveTo(-W*.3,H*.84);
+ ctx.quadraticCurveTo(W*.5,H*.56,W*1.3,H*.84);ctx.lineTo(W*1.3,H*1.05);ctx.lineTo(-W*.3,H*1.05);ctx.closePath();ctx.fill();
+ /* river — a bright ribbon catching the key light */
+ ctx.strokeStyle=`rgba(255,232,185,${.35+.55*F.glow})`;ctx.lineWidth=Math.max(2,H*.006);ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(W*.46,H*.705);
+ ctx.bezierCurveTo(W*.40,H*.80,W*.58,H*.85,W*.50,H*1.02);ctx.stroke();
+ ctx.strokeStyle='rgba(96,138,158,.55)';ctx.lineWidth=Math.max(5,H*.018);
+ ctx.beginPath();ctx.moveTo(W*.46,H*.705);ctx.bezierCurveTo(W*.40,H*.80,W*.58,H*.85,W*.50,H*1.02);ctx.stroke();
+ /* the city (MG) — grows, glows, breaks */
+ const baseY=H*.70;
+ for(const b of buildings){
+  const grow=Math.max(0,Math.min(1,F.city*1.6-b.brk*.5));
+  if(grow<=0)continue;
+  const broken=1-F.ruin*(0.25+b.brk*.65);
+  const bh=H*b.h*grow*broken,bw=W*b.w,bx=W*b.x-bw/2,by=baseY+Math.sin(b.x*9)*H*.012;
+  const shade=0.72+b.brk*.4; /* sunlit right faces, shadowed left — detail, not flat black */
+  const stone=mix([196,178,148],[96,96,94],F.ruin*.8);
+  ctx.fillStyle=css(stone.map(v=>v*shade*.72));ctx.fillRect(bx,by-bh,bw*.55,bh);
+  ctx.fillStyle=css(stone.map(v=>Math.min(255,v*shade*(0.75+0.45*F.glow))));ctx.fillRect(bx+bw*.55,by-bh,bw*.45,bh);
+  ctx.fillStyle=css(stone.map(v=>v*shade*.6));ctx.fillRect(bx-bw*.06,by-bh-3,bw*1.12,4);
+  if(b.dome&&F.ruin<.7){ctx.fillStyle=css(mix([178,138,74],[90,88,84],F.ruin));
+   ctx.beginPath();ctx.arc(bx+bw/2,by-bh,bw*.62,Math.PI,0);ctx.fill();
+   ctx.fillRect(bx+bw/2-1,by-bh-bw*.95,2,bw*.4)}
+  if(F.ruin>.15){ctx.fillStyle='rgba(30,34,30,.55)'; /* jagged broken top */
+   ctx.beginPath();ctx.moveTo(bx,by-bh);ctx.lineTo(bx+bw*.4,by-bh+H*.02*b.brk*F.ruin);ctx.lineTo(bx+bw,by-bh+H*.012*F.ruin);ctx.lineTo(bx+bw,by-bh);ctx.fill()}
+  /* windows */
+  const cols=Math.max(1,Math.floor(bw/9)),rows=Math.max(1,Math.floor(bh/16));
+  for(let c=0;c<cols;c++)for(let r=0;r<rows;r++){
+   const on=((c*7+r*13+b.win*97)%10)/10<F.lit;
+   ctx.fillStyle=on?'rgba(255,196,92,.95)':'rgba(24,30,38,.5)';
+   ctx.fillRect(bx+3+c*(bw-5)/cols,by-bh+5+r*(bh-8)/rows,2.6,3.6)}
+ }
+ /* banners in the golden age — the loud colour, on the subject */
+ if(F.city>.6&&F.ruin<.5){const a=Math.min(1,(F.city-.6)*3)*Math.min(1,(0.5-F.ruin)*3);
+  ctx.fillStyle=`rgba(196,44,52,${a})`;
+  const tops=[...buildings].sort((x,y)=>y.h-x.h).slice(0,5);
+  tops.forEach((b,i)=>{const bx=W*b.x,by=baseY-H*b.h-4;
+   ctx.strokeStyle=`rgba(60,44,26,${a})`;ctx.lineWidth=2.4;
+   ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx,by-H*.045);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(bx,by-H*.045);ctx.lineTo(bx+W*.026,by-H*.045+H*.011+Math.sin(t*40+i)*2);ctx.lineTo(bx,by-H*.045+H*.024);ctx.fill()})}
+ if(F.city<.25){const a=1-F.city*4;for(let i=0;i<7;i++){const fx=W*(.36+i*.045),fy=H*(.705+((i*29)%7)*.008);
+ const fg=ctx.createRadialGradient(fx,fy,0,fx,fy,26);fg.addColorStop(0,`rgba(255,150,50,${.85*a})`);fg.addColorStop(1,'rgba(255,120,30,0)');
+ ctx.fillStyle=fg;ctx.beginPath();ctx.arc(fx,fy,26,0,7);ctx.fill();
+ ctx.fillStyle=`rgba(255,220,150,${a})`;ctx.beginPath();ctx.arc(fx,fy,2.6,0,7);ctx.fill()}}
+ /* trees reclaim the valley */
+ seed=99;
+ for(const tr of trees){
+  const y=H*.70+tr.d*H*.26,x=tr.x*W,s=(6+tr.d*26)*tr.s*F.veg;
+  if(tr.x>.34&&tr.x<.68&&tr.d<.35&&F.city>.3&&F.ruin<.6)continue; /* cleared for the city */
+  ctx.fillStyle=`rgba(16,26,18,${.55+tr.d*.45})`;
+  ctx.beginPath();ctx.moveTo(x,y-s*2.1);ctx.lineTo(x-s*.42,y);ctx.lineTo(x+s*.42,y);ctx.fill();
+  ctx.fillStyle=`rgba(120,160,90,${.18*F.glow})`;
+  ctx.beginPath();ctx.moveTo(x,y-s*2.1);ctx.lineTo(x+s*.42,y);ctx.lineTo(x,y);ctx.fill()}
+ /* foreground rocks (FG) — near, dark but detailed */
+ for(const r of rocks){
+  if(r.d<.55)continue;const x=r.x*W,y=H*.97,s=r.s*H*.07;
+  ctx.fillStyle='#0d1210';ctx.beginPath();ctx.moveTo(x-s,y);ctx.lineTo(x-s*.4,y-s*.8);ctx.lineTo(x+s*.5,y-s*.55);ctx.lineTo(x+s,y);ctx.fill();
+  ctx.fillStyle=`rgba(255,214,150,${.14*F.glow})`;
+  ctx.beginPath();ctx.moveTo(x-s*.4,y-s*.8);ctx.lineTo(x+s*.5,y-s*.55);ctx.lineTo(x+s*.2,y-s*.2);ctx.lineTo(x-s*.1,y-s*.35);ctx.fill()}
+ ctx.restore();
+ /* drifting haze bands */
+ hazeBand(H*.56,H*.70,.10+F.haze*.14);hazeBand(H*.74,H*.88,.08+F.haze*.10);
+}
+/* scroll wiring */
+const track=document.getElementById('track'),fill=document.getElementById('fill'),hint=document.getElementById('hint');
+const pNum=document.getElementById('pNum'),pTitle=document.getElementById('pTitle'),pText=document.getElementById('pText'),plaque=document.getElementById('plaque');
+const dots=document.getElementById('dots');let chapter=-1;
+chapters.forEach((c,i)=>{const b=document.createElement('button');b.textContent=['I','II','III','IV','V'][i];
+ b.title=c[1];b.onclick=()=>{const max=track.offsetHeight-innerHeight;scrollTo({top:max*(i/4),behavior:'smooth'})};dots.appendChild(b)});
+function onScroll(){const max=track.offsetHeight-innerHeight;target=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
+ fill.style.width=(target*100)+'%';hint.style.opacity=target>.02?0:1;
+ const ch=Math.min(4,Math.round(target*4));
+ if(ch!==chapter){chapter=ch;plaque.style.opacity=0;
+  setTimeout(()=>{pNum.textContent=chapters[ch][0]+' of V';pTitle.textContent=chapters[ch][1];pText.textContent=chapters[ch][2];plaque.style.opacity=1},140);
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===ch))}}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+(function loop(){cur+=(target-cur)*.07;if(Math.abs(target-cur)<.0002)cur=target;draw(cur);requestAnimationFrame(loop)})();
+</script></body></html>

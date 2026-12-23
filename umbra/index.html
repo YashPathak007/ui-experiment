@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Umbra — an eclipse you scroll · Yash</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:auto}
+  body{background:#04050a;color:#e8e4d8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  #track{height:640vh;position:relative}
+  #scene{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  #scene.dragging{cursor:grabbing}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .glass{background:rgba(10,11,18,.42);border:1px solid rgba(255,255,255,.10);border-radius:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+  header{position:absolute;top:max(18px,env(safe-area-inset-top));left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+  .brand .kicker{font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:#d8b25c}
+  .brand h1{font-size:clamp(26px,4.5vw,44px);font-weight:200;letter-spacing:.28em;text-transform:uppercase;line-height:1.05;margin-top:4px}
+  .brand p{font-size:12px;color:rgba(232,228,216,.62);margin-top:6px;letter-spacing:.04em}
+  #readout{padding:10px 14px;text-align:right;min-width:132px}
+  #readout .pct{font-size:26px;font-weight:200;font-variant-numeric:tabular-nums;line-height:1}
+  #readout .pct small{font-size:12px;color:#d8b25c}
+  #readout .lbl{font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:rgba(232,228,216,.55);margin-top:5px}
+  #caption{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);width:min(560px,calc(100vw - 40px));text-align:center;z-index:5;pointer-events:none;padding:16px 22px}
+  #phase{font-size:10px;letter-spacing:.36em;text-transform:uppercase;color:#d8b25c}
+  #captionText{font-size:clamp(15px,2.4vw,19px);font-weight:300;line-height:1.5;margin-top:7px;color:rgba(240,236,226,.92)}
+  #caption .fade{transition:opacity .45s ease,transform .45s ease}
+  #caption.swap .fade{opacity:0;transform:translateY(6px)}
+  #dock{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,calc(100vw - 32px));z-index:6;padding:12px 16px 14px}
+  #barRow{display:flex;align-items:center;gap:14px}
+  #bar{flex:1;height:26px;display:flex;align-items:center;cursor:pointer;position:relative}
+  #barTrack{height:3px;width:100%;background:rgba(255,255,255,.16);border-radius:99px;position:relative}
+  #barFill{position:absolute;left:0;top:0;height:100%;width:0%;background:linear-gradient(90deg,#8a6a2a,#e9c46a,#fff3d6,#e9c46a,#8a6a2a);border-radius:99px}
+  #barDot{position:absolute;top:50%;left:0%;width:15px;height:15px;border-radius:50%;background:#0a0b12;border:2px solid #e9c46a;transform:translate(-50%,-50%);box-shadow:0 0 14px rgba(233,196,106,.75)}
+  .tick{position:absolute;top:50%;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.4);transform:translate(-50%,-50%)}
+  .btn{appearance:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e8e4d8;font:inherit;font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:9px 14px;border-radius:99px;cursor:pointer;transition:background .2s,border-color .2s;white-space:nowrap}
+  .btn:hover{background:rgba(233,196,106,.14);border-color:rgba(233,196,106,.5)}
+  .btn:focus-visible{outline:2px solid #e9c46a;outline-offset:2px}
+  #hint{position:absolute;top:max(18px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:4;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:rgba(232,228,216,.5);pointer-events:none;transition:opacity .6s;text-align:center;width:100%}
+  @media (max-width:640px){
+    header{left:16px;right:16px}
+    .brand p{display:none}
+    #readout{min-width:104px;padding:8px 11px}
+    #readout .pct{font-size:20px}
+    #caption{bottom:132px;padding:13px 16px}
+    #hint{display:none}
+    .btn{padding:8px 11px;font-size:10px}
+  }
+</style>
+</head>
+<body>
+<div id="track">
+  <section id="scene" aria-label="Eclipse scene. Scroll, or drag sideways, to move the moon across the sun.">
+    <canvas id="cv"></canvas>
+    <div id="hint">Scroll · or drag sideways</div>
+    <header>
+      <div class="brand">
+        <div class="kicker">Yash · Sky Study 01</div>
+        <h1>Umbra</h1>
+        <p>An eclipse you scroll through, first contact to last light.</p>
+      </div>
+      <div id="readout" class="glass">
+        <div class="pct"><span id="pct">0</span><small>% covered</small></div>
+        <div class="lbl" id="clock">T − 00:00</div>
+      </div>
+    </header>
+    <div id="caption" class="glass">
+      <div id="phase" class="fade">First contact</div>
+      <p id="captionText" class="fade">The moon arrives from the west, and the sun has no idea.</p>
+    </div>
+    <div id="dock" class="glass">
+      <div id="barRow">
+        <button class="btn" id="playBtn" type="button">▶ Play</button>
+        <div id="bar" role="slider" aria-label="Eclipse progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div id="barTrack"><div id="barFill"></div>
+            <span class="tick" style="left:50%"></span>
+            <div id="barDot"></div>
+          </div>
+        </div>
+        <button class="btn" id="totalityBtn" type="button">Totality</button>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+(function(){
+"use strict";
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var scene=document.getElementById('scene'),track=document.getElementById('track');
+var pctEl=document.getElementById('pct'),clockEl=document.getElementById('clock');
+var phaseEl=document.getElementById('phase'),capEl=document.getElementById('captionText'),capBox=document.getElementById('caption');
+var bar=document.getElementById('bar'),fill=document.getElementById('barFill'),dot=document.getElementById('barDot');
+var hint=document.getElementById('hint');
+var W=0,H=0,DPR=1,stars=[],craters=[];
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=scene.clientWidth;H=scene.clientHeight;
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  stars=[];var n=Math.round(W*H/6500);
+  for(var i=0;i<n;i++)stars.push({x:Math.random()*W,y:Math.random()*H*0.82,r:Math.random()*1.4+0.3,tw:Math.random()*6.28});
+  craters=[];for(var j=0;j<26;j++){var a=Math.random()*6.28,d=Math.sqrt(Math.random())*0.82;
+    craters.push({x:Math.cos(a)*d,y:Math.sin(a)*d,r:0.03+Math.random()*0.08});}
+}
+window.addEventListener('resize',resize);resize();
+
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function lerp(a,b,t){return a+(b-a)*t}
+function smooth(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
+function mixc(c1,c2,t){return [Math.round(lerp(c1[0],c2[0],t)),Math.round(lerp(c1[1],c2[1],t)),Math.round(lerp(c1[2],c2[2],t))]}
+function css(c,a){return 'rgba('+c[0]+','+c[1]+','+c[2]+','+(a==null?1:a)+')'}
+
+/* coverage of sun disc by moon disc (radii R and r, centre distance d) */
+function coverage(d,R,r){
+  if(d>=R+r)return 0;
+  if(d<=Math.abs(r-R))return Math.min(1,(r*r)/(R*R));
+  var a1=R*R*Math.acos(clamp((d*d+R*R-r*r)/(2*d*R),-1,1));
+  var a2=r*r*Math.acos(clamp((d*d+r*r-R*R)/(2*d*r),-1,1));
+  var a3=0.5*Math.sqrt(Math.max(0,(-d+R+r)*(d+R-r)*(d-R+r)*(d+R+r)));
+  return clamp((a1+a2-a3)/(Math.PI*R*R),0,1);
+}
+
+var PHASES=[
+ [0.00,'First contact','The moon arrives from the west, and the sun has no idea.'],
+ [0.14,'Partial phase','A bite, then a crescent. Shadows sharpen; the light turns strange and thin.'],
+ [0.34,'Deep partial','Daylight drains out of the sky. The temperature of the world drops a breath.'],
+ [0.455,'Diamond ring','One last bead of sunlight flares on the limb — then it is gone.'],
+ [0.485,'Totality','The corona: the sun\u2019s hidden crown, visible for minutes in a lifetime.'],
+ [0.535,'Diamond ring','Light returns as a single blinding point on the far edge.'],
+ [0.57,'Deep partial','The crescent fattens. Birds, confused, start the morning over again.'],
+ [0.76,'Partial phase','Ordinary light, restored — but nobody who watched calls it ordinary.'],
+ [0.93,'Last contact','The moon lets go. The sky keeps the secret until next time.']
+];
+var curPhase=-1;
+function setCaption(p){
+  var idx=0;for(var i=0;i<PHASES.length;i++)if(p>=PHASES[i][0])idx=i;
+  if(idx===curPhase)return;curPhase=idx;
+  capBox.classList.add('swap');
+  setTimeout(function(){
+    phaseEl.textContent=PHASES[idx][1];capEl.textContent=PHASES[idx][2];
+    capBox.classList.remove('swap');
+  },idx===0?0:220);
+}
+
+function progress(){
+  var max=track.offsetHeight-window.innerHeight;
+  return clamp(window.scrollY/Math.max(1,max),0,1);
+}
+function scrollToP(p,smoothScroll){
+  var max=track.offsetHeight-window.innerHeight;
+  window.scrollTo({top:clamp(p,0,1)*max,behavior:smoothScroll?'smooth':'auto'});
+}
+
+var playing=false,playRAF=0,lastT=0;
+var playBtn=document.getElementById('playBtn');
+function stopPlay(){playing=false;playBtn.textContent='\u25B6 Play';cancelAnimationFrame(playRAF)}
+playBtn.addEventListener('click',function(){
+  if(playing){stopPlay();return}
+  if(progress()>0.985)scrollToP(0,false);
+  playing=true;playBtn.textContent='\u275A\u275A Pause';lastT=performance.now();
+  var step=function(t){
+    if(!playing)return;
+    var dt=Math.min(50,t-lastT);lastT=t;
+    var p=progress()+dt/26000; /* full eclipse in ~26s */
+    scrollToP(p,false);
+    if(p>=1){stopPlay();return}
+    playRAF=requestAnimationFrame(step);
+  };
+  playRAF=requestAnimationFrame(step);
+});
+document.getElementById('totalityBtn').addEventListener('click',function(){stopPlay();scrollToP(0.5,true)});
+
+/* drag scrub: horizontal drag moves the moon; vertical touch still scrolls */
+var drag=null;
+scene.addEventListener('pointerdown',function(e){
+  if(e.target.closest('#dock'))return;
+  drag={x:e.clientX,p:progress(),id:e.pointerId};
+  scene.classList.add('dragging');stopPlay();
+});
+scene.addEventListener('pointermove',function(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  var dx=e.clientX-drag.x;
+  if(Math.abs(dx)>2)scrollToP(drag.p+dx/(W*0.9),false);
+});
+function endDrag(e){if(drag&&e.pointerId===drag.id){drag=null;scene.classList.remove('dragging')}}
+scene.addEventListener('pointerup',endDrag);
+scene.addEventListener('pointercancel',endDrag);
+
+/* progress bar scrub + keyboard */
+function barScrub(e){
+  var r=bar.getBoundingClientRect();
+  scrollToP(clamp((e.clientX-r.left)/r.width,0,1),false);
+}
+var barDrag=false;
+bar.addEventListener('pointerdown',function(e){barDrag=true;bar.setPointerCapture(e.pointerId);stopPlay();barScrub(e)});
+bar.addEventListener('pointermove',function(e){if(barDrag)barScrub(e)});
+bar.addEventListener('pointerup',function(){barDrag=false});
+bar.addEventListener('keydown',function(e){
+  var p=progress(),step=e.shiftKey?0.1:0.02;
+  if(e.key==='ArrowRight'||e.key==='ArrowUp'){scrollToP(p+step,false);e.preventDefault()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowDown'){scrollToP(p-step,false);e.preventDefault()}
+  if(e.key==='Home'){scrollToP(0,false);e.preventDefault()}
+  if(e.key==='End'){scrollToP(1,false);e.preventDefault()}
+});
+
+function ridge(baseY,amp,seed,color){
+  ctx.beginPath();ctx.moveTo(-4,H+4);
+  for(var x=-4;x<=W+8;x+=8){
+    var y=baseY+Math.sin(x*0.004+seed)*amp+Math.sin(x*0.013+seed*2.7)*amp*0.45+Math.sin(x*0.031+seed*5.1)*amp*0.18;
+    ctx.lineTo(x,y);
+  }
+  ctx.lineTo(W+4,H+4);ctx.closePath();ctx.fillStyle=color;ctx.fill();
+}
+
+function draw(now){
+  var p=progress();
+  var R=Math.min(W,H)*0.185, r=R*1.035;
+  var cx=W*0.5, cy=H*0.40;
+  var off=lerp(-2.35,2.35,p)*R;           /* moon centre offset from sun */
+  var mx=cx+off,my=cy-off*0.06;           /* slight diagonal path */
+  var d=Math.hypot(mx-cx,my-cy);
+  var cov=coverage(d,R,r);
+  var dark=smooth(0.25,0.97,cov);         /* ambient darkness */
+  var total=smooth(0.965,0.999,cov);      /* totality amount */
+  var ring=Math.exp(-Math.pow((cov-0.955)/0.028,2))*(1-total); /* diamond ring */
+
+  /* sky: warm dusk-blue day -> deep night, one gold key light */
+  var top=mixc([16,22,44],[2,3,10],dark), mid=mixc([38,40,66],[5,7,18],dark), low=mixc([70,52,46],[10,10,22],dark);
+  var sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,css(top));sky.addColorStop(0.55,css(mid));sky.addColorStop(0.82,css(low));sky.addColorStop(1,css(mixc(low,[0,0,4],0.6)));
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+
+  /* stars fade in with darkness */
+  if(dark>0.03){
+    for(var i=0;i<stars.length;i++){var s=stars[i];
+      var a=dark*(0.35+0.65*Math.abs(Math.sin(now*0.001+s.tw)));
+      ctx.fillStyle='rgba(235,238,255,'+(a*0.9).toFixed(3)+')';
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();
+    }
+  }
+
+  /* sun glow (key light) */
+  var glowR=R*(4.6-2.6*dark);
+  var glow=ctx.createRadialGradient(cx,cy,R*0.4,cx,cy,glowR);
+  glow.addColorStop(0,'rgba(255,214,130,'+(0.55*(1-dark*0.75)).toFixed(3)+')');
+  glow.addColorStop(0.35,'rgba(233,180,90,'+(0.20*(1-dark*0.8)).toFixed(3)+')');
+  glow.addColorStop(1,'rgba(233,180,90,0)');
+  ctx.fillStyle=glow;ctx.fillRect(cx-glowR,cy-glowR,glowR*2,glowR*2);
+
+  /* corona at totality: layered rays + halo */
+  if(total>0.01){
+    ctx.save();ctx.translate(cx,cy);
+    var halo=ctx.createRadialGradient(0,0,R*0.9,0,0,R*3.1);
+    halo.addColorStop(0,'rgba(255,246,220,'+(0.5*total).toFixed(3)+')');
+    halo.addColorStop(0.4,'rgba(240,220,180,'+(0.16*total).toFixed(3)+')');
+    halo.addColorStop(1,'rgba(240,220,180,0)');
+    ctx.fillStyle=halo;ctx.beginPath();ctx.arc(0,0,R*3.1,0,6.283);ctx.fill();
+    ctx.globalCompositeOperation='lighter';
+    for(var k=0;k<90;k++){
+      var ang=(k/90)*6.283+Math.sin(k*12.9898)*0.05+now*0.000012;
+      var len=R*(1.25+1.9*Math.pow(Math.abs(Math.sin(k*78.233)),2.2)+0.3*Math.sin(now*0.0006+k));
+      var wdt=R*0.02*(1+Math.abs(Math.sin(k*3.7)));
+      var grad=ctx.createLinearGradient(Math.cos(ang)*R,Math.sin(ang)*R,Math.cos(ang)*len,Math.sin(ang)*len);
+      grad.addColorStop(0,'rgba(255,248,228,'+(0.25*total).toFixed(3)+')');
+      grad.addColorStop(1,'rgba(255,248,228,0)');
+      ctx.strokeStyle=grad;ctx.lineWidth=wdt;ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang)*R*0.98,Math.sin(ang)*R*0.98);
+      ctx.lineTo(Math.cos(ang)*len,Math.sin(ang)*len);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* sun disc */
+  var sun=ctx.createRadialGradient(cx-R*0.35,cy-R*0.35,R*0.1,cx,cy,R);
+  sun.addColorStop(0,'#fff8e2');sun.addColorStop(0.55,'#f6d488');sun.addColorStop(0.88,'#e9b558');sun.addColorStop(1,'#d99a35');
+  ctx.fillStyle=sun;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();
+  /* granulation shimmer */
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.clip();
+  for(var g=0;g<40;g++){
+    var ga=g*2.39996+now*0.00003,gr=R*Math.sqrt((g%17)/17)*0.92;
+    ctx.fillStyle='rgba(255,240,200,0.05)';
+    ctx.beginPath();ctx.arc(cx+Math.cos(ga)*gr,cy+Math.sin(ga)*gr,R*0.055,0,6.283);ctx.fill();
+  }
+  ctx.restore();
+
+  /* moon disc with earthshine detail in shadow */
+  var moon=ctx.createRadialGradient(mx-r*0.4,my-r*0.4,r*0.1,mx,my,r);
+  moon.addColorStop(0,mixc([52,54,68],[16,17,26],dark).join(',').replace(/^/,'rgb(')+')');
+  moon.addColorStop(0.8,'rgb('+mixc([30,32,44],[8,9,16],dark).join(',')+')');
+  moon.addColorStop(1,'rgb('+mixc([18,19,28],[4,5,10],dark).join(',')+')');
+  ctx.fillStyle=moon;ctx.beginPath();ctx.arc(mx,my,r,0,6.283);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(mx,my,r,0,6.283);ctx.clip();
+  ctx.fillStyle='rgba(0,0,0,'+(0.09+0.06*dark).toFixed(3)+')';
+  for(var c=0;c<craters.length;c++){var cr=craters[c];
+    ctx.beginPath();ctx.arc(mx+cr.x*r,my+cr.y*r,cr.r*r,0,6.283);ctx.fill();}
+  /* rim light on the side facing the sun */
+  var rimA=Math.atan2(cy-my,cx-mx);
+  var rim=ctx.createRadialGradient(mx+Math.cos(rimA)*r,my+Math.sin(rimA)*r,0,mx+Math.cos(rimA)*r,my+Math.sin(rimA)*r,r*1.15);
+  rim.addColorStop(0,'rgba(255,224,160,'+(0.5*(1-total*0.55)).toFixed(3)+')');
+  rim.addColorStop(1,'rgba(255,224,160,0)');
+  ctx.fillStyle=rim;ctx.fillRect(mx-r,my-r,r*2,r*2);
+  ctx.restore();
+  ctx.strokeStyle='rgba(255,236,200,'+(0.18+0.5*total).toFixed(3)+')';
+  ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(mx,my,r-0.6,0,6.283);ctx.stroke();
+
+  /* diamond ring flare */
+  if(ring>0.02){
+    var fx=cx+Math.cos(Math.atan2(my-cy,mx-cx)+Math.PI)*R*0.99;
+    var fy=cy+Math.sin(Math.atan2(my-cy,mx-cx)+Math.PI)*R*0.99;
+    var fl=ctx.createRadialGradient(fx,fy,0,fx,fy,R*0.85);
+    fl.addColorStop(0,'rgba(255,255,246,'+(0.95*ring).toFixed(3)+')');
+    fl.addColorStop(0.25,'rgba(255,230,170,'+(0.45*ring).toFixed(3)+')');
+    fl.addColorStop(1,'rgba(255,230,170,0)');
+    ctx.fillStyle=fl;ctx.fillRect(fx-R,fy-R,R*2,R*2);
+    ctx.strokeStyle='rgba(255,248,225,'+(0.8*ring).toFixed(3)+')';ctx.lineWidth=1.6;ctx.lineCap='round';
+    var sp=R*1.15*ring+8;
+    ctx.beginPath();
+    ctx.moveTo(fx-sp,fy);ctx.lineTo(fx+sp,fy);
+    ctx.moveTo(fx,fy-sp);ctx.lineTo(fx,fy+sp);
+    ctx.stroke();
+  }
+
+  /* depth: hazy far ridge, mid ridge, near foreground silhouette */
+  ridge(H*0.80,H*0.028,1.7,css(mixc([44,42,62],[10,11,22],dark),0.85));
+  ridge(H*0.865,H*0.034,4.2,css(mixc([26,26,42],[6,7,15],dark),0.95));
+  ridge(H*0.935,H*0.03,8.9,css(mixc([12,12,22],[2,2,6],dark),1));
+  /* gold kiss of light on the horizon while any sun remains */
+  var kiss=ctx.createLinearGradient(0,H*0.74,0,H*0.92);
+  kiss.addColorStop(0,'rgba(233,180,90,0)');
+  kiss.addColorStop(1,'rgba(233,160,80,'+(0.20*(1-cov)+0.10*total).toFixed(3)+')');
+  ctx.fillStyle=kiss;ctx.fillRect(0,H*0.74,W,H*0.26);
+  /* vignette */
+  var vg=ctx.createRadialGradient(W/2,H*0.46,Math.min(W,H)*0.42,W/2,H*0.5,Math.max(W,H)*0.78);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.5)');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+
+  /* HUD */
+  pctEl.textContent=Math.round(cov*100);
+  var mins=Math.round((p-0.5)*128);
+  clockEl.textContent=total>0.5?'TOTALITY':('T '+(mins<0?'\u2212':'+')+' '+String(Math.floor(Math.abs(mins)/60)).padStart(2,'0')+':'+String(Math.abs(mins)%60).padStart(2,'0'));
+  fill.style.width=(p*100)+'%';dot.style.left=(p*100)+'%';
+  bar.setAttribute('aria-valuenow',Math.round(p*100));
+  hint.style.opacity=p>0.02?'0':'1';
+  setCaption(p);
+  requestAnimationFrame(draw);
+}
+/* deep-link: ?p=0.5 lands on totality */
+var q=new URLSearchParams(location.search).get('p');
+if(q!==null){var qp=parseFloat(q);if(isFinite(qp))requestAnimationFrame(function(){scrollToP(qp,false)});}
+requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
