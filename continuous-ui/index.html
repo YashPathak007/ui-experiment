@@ -1,0 +1,221 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Continuous UI — Yash Semantic Codex</title>
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
+body{background:#06090a;color:#eef3f1;font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab;background:
+ radial-gradient(900px 600px at 18% -10%,rgba(255,214,150,.14),transparent 60%),
+ radial-gradient(1200px 800px at 85% 110%,rgba(45,212,191,.07),transparent 60%),
+ linear-gradient(160deg,#0a1113,#06090a 55%,#08100f)}
+#stage:active{cursor:grabbing}
+#haze{position:fixed;inset:0;pointer-events:none;background:radial-gradient(70% 55% at 30% 20%,transparent 40%,rgba(3,6,7,.55) 100%);z-index:5}
+#world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
+#edges{position:absolute;left:-3000px;top:-3000px;width:6000px;height:6000px;overflow:visible;pointer-events:none}
+#edges path{fill:none;stroke:rgba(160,190,185,.28);stroke-width:1.4}
+#edges path.hot{stroke:#2dd4bf;stroke-width:2.4;filter:drop-shadow(0 0 6px rgba(45,212,191,.7))}
+.card{position:absolute;width:340px;transform:translate(-50%,-50%);background:linear-gradient(165deg,rgba(24,34,36,.92),rgba(10,16,17,.94));
+ border:1px solid rgba(255,255,255,.11);border-radius:16px;padding:18px 20px;box-shadow:0 24px 50px -18px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.07);
+ transition:border-color .25s,box-shadow .25s;user-select:none}
+.card:hover,.card.focus{border-color:rgba(45,212,191,.65);box-shadow:0 24px 60px -16px rgba(0,0,0,.8),0 0 0 1px rgba(45,212,191,.25),0 0 34px -6px rgba(45,212,191,.35)}
+.card .k{font:600 10px ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:#2dd4bf}
+.card h2{font-size:27px;letter-spacing:-.03em;line-height:1.05;margin:6px 0 4px}
+.card .tag{font-size:13px;color:#9db3ad}
+.card .sum,.card .full{overflow:hidden;transition:opacity .35s,max-height .45s cubic-bezier(.22,1,.36,1)}
+.card .sum{font-size:14px;line-height:1.55;color:#c7d4d0;margin-top:10px}
+.card .full{font-size:13px;line-height:1.6;color:#a9bcb6}
+.card .meta{display:flex;gap:14px;margin-top:12px;font:11px ui-monospace,monospace;color:#7e948e}
+.card .meta b{color:#eef3f1;font-size:15px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{font:11px ui-monospace,monospace;color:#bfe9e1;background:rgba(45,212,191,.09);border:1px solid rgba(45,212,191,.3);
+ padding:5px 10px;border-radius:999px;cursor:pointer;transition:.2s}
+.chip:hover{background:#2dd4bf;color:#04211c}
+.open{display:inline-block;margin-top:14px;font:600 12px ui-monospace,monospace;color:#04211c;background:#2dd4bf;
+ padding:8px 14px;border-radius:999px;text-decoration:none}
+/* semantic levels: space measured, abstraction follows */
+body[data-level="0"] .card{padding:16px 22px;border-radius:999px;width:420px;text-align:center}
+body[data-level="0"] .card h2{font-size:46px}body[data-level="0"] .k,body[data-level="0"] .tag{display:none}
+body[data-level="1"] .sum,body[data-level="1"] .full,body[data-level="0"] .sum,body[data-level="0"] .full{opacity:0;max-height:0;margin:0}
+body[data-level="2"] .full{opacity:0;max-height:0}
+body[data-level="2"] .sum,body[data-level="3"] .sum{opacity:1;max-height:120px}
+body[data-level="3"] .full{opacity:1;max-height:300px}
+header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 20px;pointer-events:none}
+.brand{font:700 13px ui-monospace,monospace;letter-spacing:.22em}.brand span{color:#2dd4bf}
+#alt{font:11px ui-monospace,monospace;letter-spacing:.16em;color:#9db3ad;background:rgba(10,16,17,.7);border:1px solid rgba(255,255,255,.1);
+ padding:8px 14px;border-radius:999px;backdrop-filter:blur(10px)}#alt b{color:#2dd4bf}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:10;display:flex;gap:6px;align-items:center;
+ background:rgba(12,19,20,.78);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:6px;backdrop-filter:blur(14px);
+ box-shadow:0 18px 40px -12px rgba(0,0,0,.8);max-width:96vw;flex-wrap:wrap;justify-content:center}
+#bar button{font:600 12px Inter,system-ui;color:#c7d4d0;background:transparent;border:0;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+#bar button:hover{background:rgba(255,255,255,.07)}#bar button.on{background:#2dd4bf;color:#04211c}
+#hint{position:fixed;left:20px;bottom:22px;z-index:9;font:11px/1.7 ui-monospace,monospace;color:#71857f;pointer-events:none}
+#zoom{position:fixed;right:20px;bottom:84px;z-index:10;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(12,19,20,.8);color:#eef3f1;font-size:18px;cursor:pointer;backdrop-filter:blur(10px)}
+#table{position:fixed;inset:0;z-index:8;background:rgba(5,8,9,.96);padding:84px 5vw 110px;overflow:auto;display:none}
+#table.show{display:block}
+#table h1{font-size:clamp(30px,5vw,54px);letter-spacing:-.035em;margin-bottom:6px}
+#table p{color:#8fa39d;font-size:13px;margin-bottom:22px}
+.row{display:grid;grid-template-columns:34px 1.4fr 1fr .6fr .5fr;gap:14px;align-items:center;padding:14px 16px;margin-bottom:8px;
+ background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);border-radius:12px;cursor:grab}
+.row.drag{opacity:.4;border-color:#2dd4bf}.row .grip{color:#5f726c}.row b{font-size:16px;letter-spacing:-.01em}
+.row span{color:#93a8a2;font-size:13px}.row .n{font:12px ui-monospace,monospace;color:#2dd4bf;text-align:right}
+.row button{background:none;border:1px solid rgba(255,255,255,.15);color:#c7d4d0;border-radius:8px;padding:6px 10px;cursor:pointer}
+#lens{position:fixed;width:150px;height:150px;border:1.5px solid rgba(45,212,191,.8);border-radius:50%;pointer-events:none;z-index:7;
+ transform:translate(-50%,-50%);display:none;box-shadow:0 0 0 9999px rgba(3,6,7,.35),inset 0 0 40px rgba(45,212,191,.12)}
+#lens::after{content:"INVESTIGATING";position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);font:9px ui-monospace,monospace;letter-spacing:.2em;color:#2dd4bf}
+#toast{position:fixed;top:70px;left:50%;transform:translate(-50%,-8px);z-index:20;background:rgba(12,19,20,.92);border:1px solid rgba(45,212,191,.4);
+ color:#d9f5ef;font-size:13px;padding:10px 18px;border-radius:999px;opacity:0;transition:.3s;pointer-events:none;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:640px){#hint{display:none}.brand{font-size:10px;letter-spacing:.14em;white-space:nowrap}#alt{font-size:9px;padding:6px 10px;white-space:nowrap}#bar{flex-wrap:nowrap;padding:4px;bottom:12px}#bar button{padding:8px 9px;font-size:11px}#zoom{bottom:70px}.card{width:300px}.row{grid-template-columns:26px 1.3fr .5fr}.row .hide{display:none}header{padding:12px 14px}}
+</style></head><body data-level="1">
+<div id="stage"><div id="world"><svg id="edges" viewBox="-3000 -3000 6000 6000"></svg></div></div>
+<div id="haze"></div><div id="lens"></div>
+<header><div class="brand">YASH · <span>SEMANTIC CODEX</span></div><div id="alt"><b>ORBIT</b> · 100%</div></header>
+<div id="table"><h1>Table view</h1><p>Drag rows to sort the codex. Order is yours — it persists on this device.</p><div id="rows"></div></div>
+<div id="hint">scroll / pinch — zoom is navigation<br>drag — pan · click a link chip — traverse<br>zoom in: detail · zoom out: overview</div>
+<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<nav id="bar">
+ <button id="bGraph" class="on">Graph</button><button id="bTable">Table</button>
+ <button id="bHand">✋ Hand</button><button id="bFit">Overview</button><button id="bReset">Reset</button>
+</nav><div id="toast"></div>
+<script>
+const N=[
+{id:'pond',x:0,y:0,k:'Hero · Living interface',t:'Virtual Fish Pond',tag:'portfolio that swims',s:'Six koi, six behaviours. Tap one and the pond answers — splash, bubble, follow, glow, project, feast. No second screen, ever.',f:'Canvas boids with depth strata, one warm key light, loud colour only on the fish. Frame-eye 21.5/25. The pond is the product; sections are secondary.',m:[['6','behaviours'],['21.5','frame /25']],u:'../yash-portfolio/',links:['ascii','ink','footers']},
+{id:'ascii',x:760,y:-330,k:'Loader · Decode',t:'ASCII Reveal',tag:'skeleton loaders, dead',s:'Content decodes out of glyphs. Portrait bleeds into pure black, no card, no footer — white on void.',f:'Radial wavefront, cyan only on the active frontier, preset/wave/speed dock floating. Tap anywhere re-decodes from that point.',m:[['4','presets'],['750ms','wave']],u:'../ascii-reveal/',links:['pond','gaze']},
+{id:'ink',x:-780,y:-300,k:'Portfolio · Paper',t:'Ink Koi',tag:'all it takes is a drop',s:'Ink-drop koi on textured paper behind bold type. One fish turns red for exactly one section.',f:'Mechanism recreated point-to-point, original copy. Fish follow the pointer; tap drops ink and scatters them.',m:[['4.5','thumbnail'],['1','red fish']],u:'../ink-koi/',links:['pond','footers']},
+{id:'clap',x:820,y:360,k:'Camera · Gesture',t:'CLAPCAM',tag:'clap. transform.',s:'One hero interaction: clap and the grade transforms. Everything else was deleted as useless.',f:'Real audio transient gate, live waveform threshold, shockwave ring. Core-only rule applied hardest here.',m:[['1','hero move'],['0','filler']],u:'../snapchat-for-pcs/',links:['gaze','present']},
+{id:'gaze',x:1500,y:-60,k:'Vision · Dwell',t:'Gaze Tool',tag:'eyes as cursor',s:'Beams from real iris positions to your pointer. Dwell 400ms to lock. Honest yaw and pitch, no fake confidence.',f:'MediaPipe FaceMesh with graceful fallback, One Euro smoothing, 5-point calibration, snapshot export.',m:[['400ms','dwell lock'],['5pt','calibration']],u:'../gaze-tool/',links:['clap','ascii']},
+{id:'present',x:760,y:820,k:'Gift · Camera',t:"You're The Present",tag:'you are the gift',s:'Wrapped preview on landing, bow-drag snap, ta-da. Nine-stage gauntlet deleted; one perfect unwrap kept.',f:'Desktop 16:10 video-call frame, no emoji, CTA hierarchy fixed. Face likeness checked side by side.',m:[['368','lines left'],['1','bow snap']],u:'../you-re-the-present/',links:['clap','book']},
+{id:'book',x:-60,y:900,k:'Gift · Tear',t:'Book Gift',tag:'wrap a book, send a tear',s:'Kraft parcel, jute twine, wax seal. Tear splits the halves; the note and code reveal inside.',f:'Stick-slip tear resistance, seam drag, live code population, keyboard tear path verified end to end.',m:[['65%','tear point'],['3D','cloth']],u:'../book-gift/',links:['present','pocket']},
+{id:'pocket',x:-900,y:620,k:'Memory · Clothesline',t:'Day Pocket',tag:'memories in candy pockets',s:'Five packets hang on a clothesline, centre one hero-sized. The 28-grid was the antar; the line was the reel.',f:'Warm cream paper, foil crimp, pendulum sway from scroll velocity, tear past 65% to reveal the day.',m:[['1.38×','hero packet'],['28','days']],u:'../day-pocket/',links:['book','orbit']},
+{id:'orbit',x:-1500,y:60,k:'Planner · Ring',t:'Orbit Day Planner',tag:'24 hours, one ring',s:'A brushed-titanium ring holds the day. Scrub it, detents click, inspector follows. Stats filler deleted.',f:'Now-hairline, hover preview, focus lock, week view. Fullstack in Muse; Vercel carries a placeholder.',m:[['24h','one ring'],['0','fake stats']],u:'../orbit-day-planner/',links:['pocket','stark']},
+{id:'stark',x:-1450,y:-620,k:'HUD · Real telemetry',t:'Stark UI',tag:'glass, one accent',s:'One arc-HUD home screen. Real battery, FPS and network — five agents report actual device readings.',f:'Panel farm and fake readiness deleted. Roll-call plan-sheet before anything executes. Near-black, thin glass.',m:[['5','agents'],['100%','real data']],u:'../stark-ui-demo/',links:['orbit','holo']},
+{id:'holo',x:-620,y:-900,k:'3D · Explode',t:'Holo Viewer',tag:'arc reactor, alone',s:'Five broken debris models deleted. One reactor, EXPLODE and ASSEMBLE on the E key, one-row dock.',f:'Photographic dark room, specular and fresnel on solid glass-metal, contact shadow, reflection.',m:[['E','explode'],['1','model']],u:'../holo-viewer/',links:['stark','footers']},
+{id:'footers',x:420,y:-920,k:'Type · Scroll reward',t:'8 Footers',tag:'worth scrolling for',s:'Line-and-wash beach to film-grain lion. Eight full-screen footers, each a reason to reach the bottom.',f:'Original generated assets per style, real links in every footer, frame-eye checked section by section.',m:[['8','styles'],['4+','frame eye']],u:'../footers/',links:['ink','pond','holo']}];
+const byId={};N.forEach(n=>byId[n.id]=n);
+const world=document.getElementById('world'),stage=document.getElementById('stage'),svg=document.getElementById('edges');
+const seen=new Set(),edges=[];
+N.forEach(n=>n.links.forEach(l=>{const k=[n.id,l].sort().join('-');if(!seen.has(k)){seen.add(k);edges.push([n.id,l])}}));
+edges.forEach(([a,b])=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+ const A=byId[a],B=byId[b],mx=(A.x+B.x)/2,my=(A.y+B.y)/2-60;
+ p.setAttribute('d',`M${A.x} ${A.y} Q${mx} ${my} ${B.x} ${B.y}`);p.dataset.a=a;p.dataset.b=b;svg.appendChild(p)});
+N.forEach(n=>{const d=document.createElement('article');d.className='card';d.id='c-'+n.id;
+ d.style.left=n.x+'px';d.style.top=n.y+'px';
+ d.innerHTML=`<div class="k">${n.k}</div><h2>${n.t}</h2><div class="tag">${n.tag}</div>
+ <p class="sum">${n.s}</p><div class="full"><p>${n.f}</p>
+ <div class="meta">${n.m.map(m=>`<div><b>${m[0]}</b>${m[1]}</div>`).join('')}</div>
+ <div class="chips">${n.links.map(l=>`<button class="chip" data-go="${l}">→ ${byId[l].t}</button>`).join('')}</div>
+ <a class="open" href="${n.u}">Open project ↗</a></div>`;
+ world.appendChild(d)});
+/* camera */
+let cam={x:innerWidth/2,y:innerHeight/2,z:.62},target=null;
+const ALTS=[[0.34,'STELLAR'],[0.55,'ORBIT'],[0.95,'ATMOSPHERE'],[9,'SURFACE']];
+function level(z){return z<0.34?0:z<0.55?1:z<0.95?2:3}
+function render(){world.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.z})`;
+ const lv=level(cam.z);document.body.dataset.level=lv;
+ const alt=ALTS.find(a=>cam.z<a[0])[1];
+ document.getElementById('alt').innerHTML=`<b>${alt}</b> · ${Math.round(cam.z*100)}% · L${lv} ${['overview','titles','summaries','full detail'][lv]}`;
+ /* space-measured: card screen width decides what it can honestly show */
+ document.querySelectorAll('.card').forEach(c=>{const w=340*cam.z;
+  c.querySelector('.sum').style.opacity=(lv>=2&&w>170)?'':'0';
+  c.querySelector('.full').style.opacity=(lv>=3&&w>300)?'':'0'})}
+function flyTo(n,z=1.25){target={x:innerWidth/2-n.x*z,y:innerHeight/2-n.y*z,z};
+ document.querySelectorAll('.card').forEach(c=>c.classList.toggle('focus',c.id==='c-'+n.id));
+ document.querySelectorAll('#edges path').forEach(p=>p.classList.toggle('hot',p.dataset.a===n.id||p.dataset.b===n.id))}
+(function loop(){if(target){const e=.085;cam.x+=(target.x-cam.x)*e;cam.y+=(target.y-cam.y)*e;cam.z+=(target.z-cam.z)*e;
+ if(Math.abs(target.z-cam.z)<.002)target=null;render()}requestAnimationFrame(loop)})();
+function zoomAt(cx,cy,f){const z2=Math.min(2.2,Math.max(.16,cam.z*f)),k=z2/cam.z;
+ cam.x=cx-(cx-cam.x)*k;cam.y=cy-(cy-cam.y)*k;cam.z=z2;target=null;render()}
+stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0016))},{passive:false});
+let drag=null,pinch=null;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('a,button'))return;
+ drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,card:e.target.closest('.card')};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{
+ if(handMode)lensMove(e.clientX,e.clientY);
+ if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;
+ if(handMode&&drag.card){const n=byId[drag.card.id.slice(2)];
+   n.x+=(e.movementX||0)/cam.z;n.y+=(e.movementY||0)/cam.z;
+   drag.card.style.left=n.x+'px';drag.card.style.top=n.y+'px';redrawEdges()}
+ else{cam.x=drag.cx+dx;cam.y=drag.cy+dy;target=null;render()}});
+stage.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&drag.card&&!handMode)
+ flyTo(byId[drag.card.id.slice(2)]);drag=null});
+stage.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();
+ const[a,b]=e.touches,d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+ if(pinch)zoomAt((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2,d/pinch);pinch=d}},{passive:false});
+stage.addEventListener('touchend',()=>pinch=null);
+function redrawEdges(){document.querySelectorAll('#edges path').forEach(p=>{const A=byId[p.dataset.a],B=byId[p.dataset.b];
+ p.setAttribute('d',`M${A.x} ${A.y} Q${(A.x+B.x)/2} ${(A.y+B.y)/2-60} ${B.x} ${B.y}`)})}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');
+ if(g){e.stopPropagation();flyTo(byId[g.dataset.go]);toast('Traversing edge → '+byId[g.dataset.go].t)}});
+document.getElementById('zin').onclick=()=>zoomAt(innerWidth/2,innerHeight/2,1.35);
+document.getElementById('zout').onclick=()=>zoomAt(innerWidth/2,innerHeight/2,1/1.35);
+document.getElementById('bFit').onclick=()=>{target={x:innerWidth/2,y:innerHeight/2,z:innerWidth<640?.3:.42}};
+document.getElementById('bReset').onclick=()=>{target={x:innerWidth/2,y:innerHeight/2,z:.62};
+ document.querySelectorAll('.card.focus,#edges path.hot').forEach(el=>el.classList.remove('focus','hot'))};
+addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoomAt(innerWidth/2,innerHeight/2,1.3);
+ if(e.key==='-')zoomAt(innerWidth/2,innerHeight/2,1/1.3);
+ if(e.key==='0')document.getElementById('bFit').click();
+ if(e.key==='Escape')showTable(false)});
+/* table view: drag sort, persisted */
+let order=JSON.parse(localStorage.getItem('cui-order')||'null')||N.map(n=>n.id);
+order=order.filter(id=>byId[id]);N.forEach(n=>{if(!order.includes(n.id))order.push(n.id)});
+const rowsEl=document.getElementById('rows');
+function drawRows(){rowsEl.innerHTML='';order.forEach((id,i)=>{const n=byId[id];
+ const r=document.createElement('div');r.className='row';r.draggable=true;r.dataset.id=id;
+ r.innerHTML=`<span class="grip">⠿</span><b>${n.t}</b><span class="hide">${n.tag}</span>
+ <span class="hide">${n.k}</span><span class="n">${String(i+1).padStart(2,'0')} <button data-fly="${id}">fly →</button></span>`;
+ r.addEventListener('dragstart',()=>r.classList.add('drag'));
+ r.addEventListener('dragend',()=>{r.classList.remove('drag');
+  order=[...rowsEl.children].map(x=>x.dataset.id);
+  localStorage.setItem('cui-order',JSON.stringify(order));drawRows();toast('Order saved')});
+ r.addEventListener('dragover',e=>{e.preventDefault();const d=rowsEl.querySelector('.drag');
+  if(d&&d!==r){const rect=r.getBoundingClientRect();
+   rowsEl.insertBefore(d,e.clientY<rect.top+rect.height/2?r:r.nextSibling)}});
+ rowsEl.appendChild(r)})}
+drawRows();
+function showTable(on){document.getElementById('table').classList.toggle('show',on);
+ document.getElementById('bTable').classList.toggle('on',on);
+ document.getElementById('bGraph').classList.toggle('on',!on)}
+document.getElementById('bTable').onclick=()=>showTable(true);
+document.getElementById('bGraph').onclick=()=>showTable(false);
+document.addEventListener('click',e=>{const f=e.target.closest('[data-fly]');
+ if(f){showTable(false);flyTo(byId[f.dataset.fly])}});
+/* hand investigator: MediaPipe if camera granted, pointer lens fallback */
+let handMode=false,handStream=null;
+const lens=document.getElementById('lens');
+function lensMove(x,y){lens.style.left=x+'px';lens.style.top=y+'px';
+ document.querySelectorAll('.card').forEach(c=>{const r=c.getBoundingClientRect();
+  const inside=x>r.left&&x<r.right&&y>r.top&&y<r.bottom;
+  c.classList.toggle('focus',inside)})}
+async function toggleHand(){handMode=!handMode;
+ document.getElementById('bHand').classList.toggle('on',handMode);
+ lens.style.display=handMode?'block':'none';
+ if(!handMode){if(handStream){handStream.getTracks().forEach(t=>t.stop());handStream=null}return}
+ toast('Investigator on — move to inspect, drag a card to move it');
+ try{handStream=await navigator.mediaDevices.getUserMedia({video:{width:320,height:240}});
+  const v=document.createElement('video');v.srcObject=handStream;await v.play();
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js';
+  s.onload=()=>{try{const hands=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands/'+f});
+   hands.setOptions({maxNumHands:1,minDetectionConfidence:.6,minTrackingConfidence:.6});
+   hands.onResults(r=>{const lm=r.multiHandLandmarks&&r.multiHandLandmarks[0];
+    if(lm&&handMode)lensMove((1-lm[8].x)*innerWidth,lm[8].y*innerHeight)});
+   (async function pump(){if(!handMode)return;await hands.send({image:v});requestAnimationFrame(pump)})();
+   toast('Hand tracking live — index finger investigates')}catch(e){toast('Pointer investigator (hand model unavailable)')}};
+  s.onerror=()=>toast('Pointer investigator (hand model unavailable)');
+  document.head.appendChild(s);
+ }catch(e){toast('Camera off — pointer investigator instead')}}
+document.getElementById('bHand').onclick=toggleHand;
+let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;
+ t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+addEventListener('resize',render);
+if(innerWidth<640)cam.z=.42;
+const q=new URLSearchParams(location.search);
+if(q.get('z'))cam.z=parseFloat(q.get('z'));
+if(q.get('focus')&&byId[q.get('focus')]){const n=byId[q.get('focus')];
+ cam.x=innerWidth/2-n.x*cam.z;cam.y=innerHeight/2-n.y*cam.z;
+ document.getElementById('c-'+n.id).classList.add('focus')}
+render();
+if(q.get('table'))showTable(true);
+window.__cui={cam,flyTo,zoomAt,level,byId,order:()=>order};
+</script></body></html>
