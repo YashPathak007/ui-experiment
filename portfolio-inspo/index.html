@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Inspo — 8 that hook in one scroll</title>
+<style>
+*{box-sizing:border-box;margin:0}body{background:#07080a;color:#f2efe8;font-family:Inter,system-ui,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(900px 600px at 15% -10%,rgba(255,190,110,.16),transparent 60%),radial-gradient(800px 700px at 110% 110%,rgba(45,212,191,.10),transparent 60%);pointer-events:none}
+header{padding:64px 6vw 28px;position:relative}.k{font:600 11px ui-monospace,monospace;letter-spacing:.28em;color:#2dd4bf;text-transform:uppercase}
+h1{font-size:clamp(44px,8vw,104px);line-height:.95;letter-spacing:-.03em;margin:14px 0}h1 em{font-style:normal;color:#ffbe6e}
+.sub{color:#a8a49a;max-width:620px;line-height:1.6}.sub a{color:#f2efe8}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 6vw 26px;position:relative}
+button{background:rgba(255,255,255,.05);color:#f2efe8;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:9px 16px;cursor:pointer;font:600 12px ui-monospace,monospace;letter-spacing:.08em}
+button.on{background:#f2efe8;color:#07080a}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;padding:0 6vw 70px;position:relative}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:12px;transition:.25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(255,190,110,.45)}
+.num{font:600 11px ui-monospace,monospace;color:#8b877d;letter-spacing:.2em;display:flex;justify-content:space-between}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.live{background:#2dd4bf;box-shadow:0 0 10px #2dd4bf}.down{background:#ff7a6e}
+h2{font-size:30px;letter-spacing:-.02em}.role{color:#ffbe6e;font:600 12px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+.steal{color:#c9c5ba;line-height:1.65;font-size:15px}.steal b{color:#f2efe8}
+.open{margin-top:auto;display:inline-flex;gap:8px;align-items:center;color:#07080a;background:#f2efe8;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px;width:max-content}
+.open:hover{background:#ffbe6e}.url{font:12px ui-monospace,monospace;color:#8b877d;word-break:break-all}
+footer{padding:0 6vw 50px;color:#8b877d;font-size:13px;line-height:1.7;position:relative}
+@media(max-width:560px){main{grid-template-columns:1fr}header{padding-top:42px}}
+</style></head><body>
+<header><div class="k">Reel DgugGrEIqU1 · @design4me__ · checked 23 Dec 2026</div>
+<h1>8 portfolios<br>that hook in <em>one scroll.</em></h1>
+<p class="sub">Har card: real link, role, aur ek mechanism jo Yash ke portfolio ke liye steal-worthy hai. Status aaj curl se verify kiya — jo down hai, wo down likha hai.</p></header>
+<div class="bar" id="bar"></div><main id="grid"></main>
+<footer>Mechanisms seekhne ke liye hain — kisi ka code, asset ya copy nahi uthaya. Reel: <a style="color:#f2efe8" href="https://www.instagram.com/reel/DgugGrEIqU1/" target="_blank" rel="noopener">instagram.com/reel/DgugGrEIqU1</a></footer>
+<script>
+const P=[
+{n:"Sandra Creates",u:"https://sandracreates.com",r:"Brand designer / content creator",s:"down",t:"One-woman studio framing — hero me hi services + client logos, phir testimonials aur FAQ. <b>Steal:</b> Yash portfolio ke first screen par hi 'kya banata hu + kiske liye' ek line me, bina scroll kiye."},
+{n:"Heat Bureau",u:"https://heatbureau.com",r:"Full-service design studio",s:"live",t:"Dark cinematic imagery, glowing hero visual, mountains jaisi badi photography par chhota type. <b>Steal:</b> near-black stage + ek photoreal hero + hairline labels — bilkul Yash taste, bas scale aur bada."},
+{n:"Click to Keep",u:"https://www.clicktokeep.com",r:"Creative designers collab",s:"live",t:"Dense moodboard collage — photos, colour, texture ek saath, koi safai nahi. <b>Steal:</b> projects ko grid ki jagah zinda collage wall banao, hover par ek card saans le."},
+{n:"Kargo Studio",u:"https://kargo-studio.com",r:"CGI / 3D artist studio",s:"live",t:"Vibrant carousel of eclectic 3D/fashion/product visuals, kaam hi interface hai. <b>Steal:</b> ek draggable project carousel jahan har slide full-bleed ho, text sirf caption."},
+{n:"Wairk",u:"https://wairk.fr",r:"Creative studio",s:"live",t:"Bold typography seedha photo ke upar, fragmented collage cuts. <b>Steal:</b> YASH naam ko photo ke upar itna bada ki wo khud layout ban jaye, sections type se katein."},
+{n:"Adam Jakubowski",u:"https://adamjakubowski.pl",r:"Photographer / art director",s:"live",t:"Editorial photo-first presentation, art direction hi portfolio hai. <b>Steal:</b> har project ek badi still frame + ek line — screenshot hi pitch hai, paragraph nahi."},
+{n:"Elenia GK Design",u:"https://eleniagkdesign.squarespace.com",r:"Visual / graphic artist",s:"down",t:"Squarespace par visual-artist portfolio — simple platform, strong imagery. <b>Steal:</b> platform simple rakho, energy sirf images aur sequence me lagao."},
+{n:"Barbiana Liu",u:"https://barbianaliu.com",r:"Graphic designer / content creator",s:"down",t:"WORK / CONTENT / DESIGN BODEGA — teen saaf sections, personality har jagah. <b>Steal:</b> Yash ke liye WORK / EXPERIMENTS / BODEGA jaisi teen-lane structure, bodega me chhote toys."}];
+const grid=document.getElementById('grid'),bar=document.getElementById('bar');
+function render(f){grid.innerHTML=P.filter(p=>f==='all'||p.s===f).map(p=>{const i=P.indexOf(p);return `<article class="card"><div class="num"><span>0${i+1} / 08</span><span><span class="dot ${p.s}"></span>${p.s==='live'?'LIVE':'DOWN AT CHECK'}</span></div><h2>${p.n}</h2><div class="role">${p.r}</div><p class="steal">${p.t}</p><div class="url">${p.u.replace('https://','')}</div><a class="open" href="${p.u}" target="_blank" rel="noopener">Open portfolio ↗</a></article>`}).join('')}
+[['all','ALL 8'],['live','LIVE ONLY'],['down','DOWN AT CHECK']].forEach(([f,l],i)=>{const b=document.createElement('button');b.textContent=l;if(!i)b.className='on';b.onclick=()=>{bar.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');render(f)};bar.appendChild(b)});
+render('all');
+</script></body></html>
